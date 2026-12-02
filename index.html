@@ -233,7 +233,7 @@ $('#copy').addEventListener('click', () => copy());
 $('#share').addEventListener('click', async () => {
   const text = listText();
   if (navigator.share) {
-    try { await navigator.share({title: 'Pirkinių sąrašas · Prekių gidas', text}); return; }
+    try { await navigator.share({title: 'Pirkinių sąrašas ' + D.data, text}); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   copy(true);
