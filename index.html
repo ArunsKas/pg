@@ -210,7 +210,7 @@ function shortCard(k) {
   if (/Lidl Plus/.test(k)) return 'su Lidl Plus';
   return 'su kortele';
 }
-const WD_SHORT = ['sk.','pr.','an.','tr.','kt.','pn.','š.'];
+const WD_SHORT = ['sekm.','pirm.','antr.','treč.','ketv.','penkt.','šešt.'];
 function listText() {
   let sel = items.filter(p => checked.has(p.id));
   if (!sel.length) sel = items.filter(p => filter === 'Visi' || p.tinklas === filter);
