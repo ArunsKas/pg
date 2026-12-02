@@ -82,7 +82,7 @@ function merge(guides) {
 }
 
 // ---------- Kortelės ----------
-const ALL_CARD = '<a class="gcard all" href="/?s=visos"><span class="gz">Viskas viename</span><b>Visos akcijos viename sąraše</b><p>Visos šiuo metu vykstančios akcijos, be pasikartojimų.</p></a>';
+const ALL_CARD = '<a class="gcard all" href="/?s=visos"><span class="gz">Viskas viename</span><b>Visos akcijos vienoje vietoje</b><p>Visų sąrašų prekės viename sąraše, be pasikartojimų.</p></a>';
 function cardsHtml(list, long) {
   return list.map(g => `<a class="gcard" href="/?s=${encodeURIComponent(g.slug)}"><span class="gz">${esc(g.zyme)} · ${rangeText(g.nuo, g.iki)}</span><b>${esc(g.antraste)}</b>${long && g.aprasas ? `<p>${esc(g.aprasas)}</p>` : ''}<span class="gm">${g.tinklai.map(dot).join('')} ${g.n} ${plural(g.n, 'prekė', 'prekės', 'prekių')}</span></a>`).join('');
 }
@@ -186,8 +186,8 @@ async function main() {
   }
 
   if (slug === 'visos') {
-    D = {data: active.map(g => g.data).sort().pop() || today, zyme: 'Viskas viename', antraste: 'Visos akcijos viename sąraše',
-      aprasas: 'Visos šiuo metu vykstančios akcijos vienoje vietoje. Pažymėk, ką pirksi, ir išsisaugok vieną sąrašą telefone.',
+    D = {data: active.map(g => g.data).sort().pop() || today, zyme: 'Viskas viename', antraste: 'Visos akcijos vienoje vietoje',
+      aprasas: 'Visų sąrašų prekės vienoje vietoje. Pažymėk, ką pirksi, ir išsisaugok vieną sąrašą telefone.',
       saltinis: 'Kainos iš tinklų leidinių. Parduotuvėje gali šiek tiek skirtis.', prekes: merge(active)};
   } else {
     const g = guides.find(g => g.slug === slug);
