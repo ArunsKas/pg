@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prekių gidas · {{ANTRASTE}}</title>
+<meta name="description" content="{{APRASAS}}">
+<meta name="theme-color" content="#FFD23F">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prekių gidas · {{ANTRASTE}}">
+<meta property="og:description" content="{{APRASAS}}">
+<meta property="og:image" content="{{SVETAINE}}/og.png">
+<meta property="og:url" content="{{SVETAINE}}/">
+<meta property="og:locale" content="lt_LT">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFD23F;--k:#141414;--w:#fff;--g:#2A9D8F;--r:#E63946;--line:#ECECEC}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--y);color:var(--k);min-height:100vh;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.box{max-width:560px;margin:0 auto;padding:0 16px}
+header{padding:20px 0 4px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;font-size:17px;letter-spacing:2px;white-space:nowrap}
+.brand span{background:var(--k);color:var(--y);padding:4px 8px;border-radius:7px;margin-right:6px}
+.handle{font-weight:700;font-size:15px;opacity:.75;color:inherit;text-decoration:none}
+h1{font-size:40px;font-weight:900;letter-spacing:-1.5px;line-height:1;margin-top:22px}
+.date{font-size:15px;font-weight:800;opacity:.65;margin-top:18px;text-transform:uppercase;letter-spacing:.5px}
+.intro{font-size:16px;font-weight:600;line-height:1.4;margin-top:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:20px -16px 0;padding:2px 16px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:inherit;font-weight:800;font-size:15px;border:3px solid var(--k);background:var(--w);color:var(--k);border-radius:999px;padding:7px 15px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--k);color:var(--y)}
+.chip small{font-weight:700;opacity:.6;margin-left:3px}
+.list{background:var(--w);border:3px solid var(--k);border-radius:22px;box-shadow:0 6px 0 var(--k);margin-top:10px;overflow:hidden}
+.grp{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;padding:14px 16px 6px;background:#FFF8DB;border-bottom:2px solid var(--line)}
+.grp:not(:first-child){border-top:2px solid var(--line)}
+label.it{display:flex;gap:12px;padding:14px 16px;border-bottom:2px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+label.it:last-child{border-bottom:0}
+.it input{position:absolute;opacity:0;pointer-events:none}
+.cb{width:26px;height:26px;border:3px solid var(--k);border-radius:7px;flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center;background:var(--w)}
+.cb svg{width:16px;height:16px;opacity:0}
+.it input:checked + .cb{background:var(--k)}
+.it input:checked + .cb svg{opacity:1}
+.it input:focus-visible + .cb{outline:3px solid var(--g);outline-offset:2px}
+.mid{flex:1;min-width:0}
+.top{display:flex;gap:10px;align-items:flex-start}
+.nm{flex:1;font-size:16px;font-weight:700;line-height:1.25}
+.nm i{font-style:normal;font-weight:600;opacity:.55}
+.pr{text-align:right;white-space:nowrap}
+.pr b{display:block;font-size:21px;font-weight:900;letter-spacing:-.5px;line-height:1.05}
+.pr s{font-size:13px;font-weight:700;opacity:.45}
+.pr span{display:block;font-size:12px;font-weight:700;opacity:.6;margin-top:1px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12.5px;font-weight:700}
+.tags span{border-radius:6px;padding:3px 7px;background:#F1F1F1}
+.tags .ch{background:var(--k);color:var(--y)}
+.tags .when{background:var(--g);color:var(--w)}
+.tags .when.hot{background:var(--r)}
+.tags .when.soon{background:#F1F1F1;color:var(--k);border:2px dashed var(--k);padding:1px 6px}
+.tags .no{background:#DFF3F0}
+.note{font-size:13px;font-weight:600;opacity:.65;margin-top:6px;line-height:1.3}
+.it.done .nm,.it.done .pr{text-decoration:line-through;opacity:.4}
+.empty{padding:28px 16px;text-align:center;font-weight:600}
+.clear{display:block;margin:16px auto 0;font:inherit;font-weight:700;font-size:14px;background:none;border:0;text-decoration:underline;color:var(--k);opacity:.7;cursor:pointer}
+footer{margin-top:28px;font-size:14px;font-weight:600;line-height:1.5;opacity:.8}
+footer a{color:inherit;font-weight:800}
+footer p+p{margin-top:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--y);border-top:3px solid var(--k);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar .box{display:flex;gap:10px;padding:0}
+.btn{font:inherit;font-weight:800;font-size:16px;border:3px solid var(--k);border-radius:14px;padding:13px 14px;cursor:pointer;color:var(--k);background:var(--w)}
+.btn.main{flex:1;background:var(--k);color:var(--y)}
+.btn:active{transform:translateY(2px)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--k);color:var(--y);font-weight:700;font-size:15px;padding:10px 16px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="box">
+  <header>
+    <div class="brand"><span>PREKIŲ</span>GIDAS</div>
+    <a class="handle" href="https://www.instagram.com/prekiugidas/">@prekiugidas</a>
+  </header>
+  <div class="date" id="date"></div>
+  <h1 id="title"></h1>
+  <p class="intro" id="intro"></p>
+  <nav class="chips" id="chips" aria-label="Tinklas"></nav>
+  <main class="list" id="list"></main>
+  <button class="clear" id="clear" hidden>Nuimti visas varneles</button>
+  <footer>
+    <p id="src"></p>
+    <p>Kas savaitę geriausias akcijas dedame į <a href="https://www.instagram.com/prekiugidas/">Instagram</a> ir <a href="https://www.facebook.com/profile.php?id=61596909817906">Facebook</a>.</p>
+  </footer>
+</div>
+<div class="bar"><div class="box">
+  <button class="btn main" id="share">Išsaugoti telefone</button>
+  <button class="btn" id="copy">Kopijuoti</button>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const D = /*DUOMENYS*/null/*PABAIGA*/;
+const SITE = "{{SVETAINE}}";
+const $ = s => document.querySelector(s);
+const WD_NOM = ['sekmadienis','pirmadienis','antradienis','trečiadienis','ketvirtadienis','penktadienis','šeštadienis'];
+const WD_ACC = ['sekmadienį','pirmadienį','antradienį','trečiadienį','ketvirtadienį','penktadienį','šeštadienį'];
+const WD_GEN = ['sekmadienio','pirmadienio','antradienio','trečiadienio','ketvirtadienio','penktadienio','šeštadienio'];
+const MON = ['sausio','vasario','kovo','balandžio','gegužės','birželio','liepos','rugpjūčio','rugsėjo','spalio','lapkričio','gruodžio'];
+
+// Šiandienos data Lietuvos laiku, formatu YYYY-MM-DD
+const today = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Vilnius'}).format(new Date());
+const dt = s => new Date(s + 'T12:00:00Z');
+const wd = s => dt(s).getUTCDay();
+const md = s => s.slice(5).replace('-', '.');
+const addDays = (s, n) => { const d = dt(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const tomorrow = addDays(today, 1);
+
+function when(p) {
+  const a = p.nuo, b = p.iki;
+  if (a === b) {
+    if (a === today) return {t: 'Tik šiandien', c: 'hot'};
+    if (a === tomorrow) return {t: 'Tik rytoj, ' + md(a), c: 'soon'};
+    return {t: 'Tik ' + WD_ACC[wd(a)] + ', ' + md(a), c: 'soon'};
+  }
+  if (a > today) return {t: md(a) + '–' + md(b), c: 'soon'};
+  if (b === today) return {t: 'Paskutinė diena šiandien', c: 'hot'};
+  const left = Math.round((dt(b) - dt(today)) / 864e5);
+  if (left <= 6) return {t: 'Iki ' + WD_GEN[wd(b)] + ', ' + md(b), c: ''};
+  return {t: 'Iki ' + md(b), c: ''};
+}
+function group(p) {
+  if (p.nuo > today) return p.nuo === tomorrow ? 'Nuo rytojaus' : 'Vėliau';
+  if (p.nuo === p.iki || p.iki === today) return 'Tik šiandien';
+  return 'Galioja dabar';
+}
+const ORDER = ['Tik šiandien', 'Galioja dabar', 'Nuo rytojaus', 'Vėliau'];
+
+const items = D.prekes
+  .map((p, i) => ({...p, id: (p.tinklas + '-' + p.preke).toLowerCase().replace(/[^a-z0-9ąčęėįšųūž]+/g, '-')}))
+  .filter(p => p.iki >= today)
+  .sort((x, y) => ORDER.indexOf(group(x)) - ORDER.indexOf(group(y)) || x.iki.localeCompare(y.iki) || x.tinklas.localeCompare(y.tinklas, 'lt'));
+
+const KEY = 'pg-sarasas-' + D.data;
+let checked = new Set();
+try { checked = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...checked])); } catch (e) {} };
+let filter = 'Visi';
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const tick = '<svg viewBox="0 0 16 16" fill="none" stroke="#FFD23F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+
+function render() {
+  const d = dt(D.data);
+  $('#date').textContent = WD_NOM[d.getUTCDay()] + ', ' + MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + ' d.';
+  $('#title').textContent = D.antraste;
+  $('#intro').textContent = D.aprasas;
+  $('#src').textContent = D.saltinis;
+
+  const chains = [...new Set(items.map(p => p.tinklas))].sort((a, b) => a.localeCompare(b, 'lt'));
+  $('#chips').innerHTML = ['Visi', ...chains].map(c => {
+    const n = c === 'Visi' ? items.length : items.filter(p => p.tinklas === c).length;
+    return `<button class="chip" aria-pressed="${c === filter}" data-c="${esc(c)}">${esc(c)}<small>${n}</small></button>`;
+  }).join('');
+
+  const shown = items.filter(p => filter === 'Visi' || p.tinklas === filter);
+  let html = '', last = '';
+  for (const p of shown) {
+    const g = group(p);
+    if (g !== last) { html += `<div class="grp">${g}</div>`; last = g; }
+    const w = when(p);
+    html += `<label class="it${checked.has(p.id) ? ' done' : ''}" data-id="${p.id}">
+      <input type="checkbox"${checked.has(p.id) ? ' checked' : ''}><span class="cb">${tick}</span>
+      <div class="mid">
+        <div class="top"><div class="nm">${esc(p.preke)}${p.kiekis ? ` <i>${esc(p.kiekis)}</i>` : ''}</div>
+          <div class="pr"><b>${esc(p.kaina)}</b>${p.sena_kaina ? `<s>${esc(p.sena_kaina)}</s>` : ''}${p.vieneto_kaina ? `<span>${esc(p.vieneto_kaina)}</span>` : ''}</div></div>
+        <div class="tags"><span class="ch">${esc(p.tinklas)}</span><span class="when ${w.c}">${w.t}</span><span class="${p.kortele ? '' : 'no'}">${p.kortele ? '💳 ' + esc(p.kortele) : 'Be kortelės'}</span></div>
+        ${p.pastaba ? `<div class="note">${esc(p.pastaba)}</div>` : ''}
+      </div></label>`;
+  }
+  $('#list').innerHTML = html || '<div class="empty">Šios savaitės akcijos jau baigėsi. Naują sąrašą rasi mūsų Instagram.</div>';
+  $('#clear').hidden = checked.size === 0;
+  const n = items.filter(p => checked.has(p.id)).length;
+  $('#share').textContent = n ? `Išsaugoti telefone (${n})` : 'Išsaugoti telefone';
+}
+
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  filter = b.dataset.c; render();
+});
+$('#list').addEventListener('change', e => {
+  const l = e.target.closest('.it'); if (!l) return;
+  e.target.checked ? checked.add(l.dataset.id) : checked.delete(l.dataset.id);
+  save(); render();
+});
+$('#clear').addEventListener('click', () => { checked.clear(); save(); render(); });
+
+function listText() {
+  let sel = items.filter(p => checked.has(p.id));
+  if (!sel.length) sel = items.filter(p => filter === 'Visi' || p.tinklas === filter);
+  const by = {};
+  sel.forEach(p => (by[p.tinklas] = by[p.tinklas] || []).push(p));
+  let t = 'Pirkinių sąrašas, ' + md(D.data) + '\n';
+  for (const ch of Object.keys(by).sort((a, b) => a.localeCompare(b, 'lt'))) {
+    t += '\n' + ch.toUpperCase() + '\n';
+    for (const p of by[ch]) {
+      const extra = [when(p).t.toLowerCase(), p.kortele].filter(Boolean).join('; ');
+      t += '☐ ' + p.preke + (p.kiekis ? ', ' + p.kiekis : '') + ' — ' + p.kaina + ' (' + extra + ')\n';
+    }
+  }
+  return t + '\nPrekių gidas' + (SITE ? ' · ' + SITE.replace(/^https?:\/\//, '') : '');
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); }
+async function copy(quiet) {
+  const t = listText();
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) {
+    const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0';
+    document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove();
+  }
+  toast(quiet ? 'Sąrašas nukopijuotas. Įklijuok jį į užrašus.' : 'Nukopijuota. Įklijuok į užrašus ar žinutę.');
+}
+$('#copy').addEventListener('click', () => copy());
+$('#share').addEventListener('click', async () => {
+  const text = listText();
+  if (navigator.share) {
+    try { await navigator.share({title: 'Pirkinių sąrašas', text}); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  copy(true);
+});
+render();
+</script>
+</body>
+</html>

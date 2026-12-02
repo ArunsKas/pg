@@ -1,0 +1,25 @@
+{
+  "data": "2026-12-03",
+  "antraste": "Ketvirtadienio akcijos",
+  "aprasas": "Kas pigu tik šiandien ir kas pigiau nuo šiandien iki sekmadienio. Pasižymėk, ką nori pirkti, ir išsisaugok sąrašą telefone.",
+  "saltinis": "Kainos iš IKI, Lidl ir Maximos leidinių (2026 m. 49 savaitė). Parduotuvėje gali šiek tiek skirtis.",
+  "prekes": [
+    {"tinklas": "IKI", "preke": "CLEVER kopūstai", "kiekis": "1 kg", "kaina": "0,29 €/kg", "nuo": "2026-12-03", "iki": "2026-12-03", "kortele": "IKI kortelė", "pastaba": "Kitur šią savaitę 1,49 €/kg"},
+    {"tinklas": "Lidl", "preke": "HELLMANN'S majonezas Original", "kiekis": "625 ml", "kaina": "2,49 €", "sena_kaina": "3,99 €", "vieneto_kaina": "3,98 €/l", "nuo": "2026-12-03", "iki": "2026-12-03", "kortele": "Lidl Plus kuponas"},
+    {"tinklas": "Maxima", "preke": "WELL DONE kiaušiniai, ant kraiko, A klasė", "kiekis": "10 vnt.", "kaina": "1,79 €", "sena_kaina": "2,59 €", "vieneto_kaina": "0,18 €/vnt.", "nuo": "2026-12-03", "iki": "2026-12-06", "kortele": "AČIŪ kortelė"},
+    {"tinklas": "Maxima", "preke": "RUMŠIŠKIŲ PAUKŠTYNAS viščiukų vidinė filė", "kiekis": "400 g", "kaina": "2,99 €", "sena_kaina": "4,99 €", "vieneto_kaina": "7,48 €/kg", "nuo": "2026-12-03", "iki": "2026-12-06", "kortele": "AČIŪ kortelė"},
+    {"tinklas": "Maxima", "preke": "Smulkiavaisiai slyviniai pomidorai", "kiekis": "250 g", "kaina": "0,99 €", "sena_kaina": "1,59 €", "vieneto_kaina": "3,96 €/kg", "nuo": "2026-12-03", "iki": "2026-12-06", "kortele": "AČIŪ kortelė"},
+    {"tinklas": "Maxima", "preke": "VIČI KHINKALI šaldyti koldūnai", "kiekis": "2 × 400 g", "kaina": "4,99 €", "vieneto_kaina": "6,24 €/kg", "nuo": "2026-12-03", "iki": "2026-12-06", "kortele": "AČIŪ kortelė", "pastaba": "Kaina perkant 2 pakuotes"},
+    {"tinklas": "IKI", "preke": "ŽEMAITIJOS varškė 9 %", "kiekis": "1 kg", "kaina": "3,59 €", "sena_kaina": "6,49 €", "nuo": "2026-12-03", "iki": "2026-12-06", "kortele": "IKI kortelė"},
+    {"tinklas": "IKI", "preke": "BON VIA bananai", "kiekis": "1 kg", "kaina": "0,99 €/kg", "nuo": "2026-12-03", "iki": "2026-12-06", "kortele": "IKI kortelė"},
+    {"tinklas": "IKI", "preke": "Sultys, nektarai ir sulčių gėrimai", "kaina": "-30 %", "nuo": "2026-12-03", "iki": "2026-12-06", "kortele": "IKI kortelė"},
+    {"tinklas": "IKI", "preke": "Lašiša (pjausniai, gabalai, filė)", "kaina": "-25 %", "nuo": "2026-12-03", "iki": "2026-12-06", "kortele": "IKI kortelė", "pastaba": "Išskyrus fasuotą, ne visose IKI"},
+    {"tinklas": "IKI", "preke": "Šviežia kiauliena su kaulu", "kaina": "-20 %", "nuo": "2026-12-03", "iki": "2026-12-06", "kortele": "IKI kortelė", "pastaba": "Ne visose IKI"},
+    {"tinklas": "Lidl", "preke": "Saldžiosios bulvės", "kiekis": "1 kg", "kaina": "1,49 €/kg", "sena_kaina": "2,29 €", "nuo": "2026-12-03", "iki": "2026-12-06"},
+    {"tinklas": "Lidl", "preke": "PILOS sviestas Extra 82 %", "kiekis": "300 g", "kaina": "1,39 €", "sena_kaina": "1,79 €", "vieneto_kaina": "4,63 €/kg", "nuo": "2026-12-03", "iki": "2026-12-06", "kortele": "Lidl Plus"},
+    {"tinklas": "Lidl", "preke": "Šviežia vištienos šlaunelių mėsa", "kiekis": "500 g", "kaina": "2,49 €", "sena_kaina": "3,19 €", "vieneto_kaina": "4,98 €/kg", "nuo": "2026-12-03", "iki": "2026-12-06", "kortele": "Lidl Plus"},
+    {"tinklas": "Lidl", "preke": "Šviežias upėtakis", "kiekis": "1 kg", "kaina": "6,99 €/kg", "sena_kaina": "7,99 €", "nuo": "2026-12-03", "iki": "2026-12-06", "kortele": "Lidl Plus"},
+    {"tinklas": "IKI", "preke": "NESCAFE DOLCE GUSTO kavos kapsulės", "kaina": "1+1", "nuo": "2026-12-04", "iki": "2026-12-04", "pastaba": "Abi dėžutės turi būti tos pačios kainos"},
+    {"tinklas": "Lidl", "preke": "Atrinktos OCEAN SEA krevetės", "kaina": "-25 %", "nuo": "2026-12-04", "iki": "2026-12-04", "kortele": "Lidl Plus kuponas"}
+  ]
+}
