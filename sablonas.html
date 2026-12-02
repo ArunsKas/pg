@@ -153,7 +153,7 @@ const tick = '<svg viewBox="0 0 16 16" fill="none" stroke="#FFD23F" stroke-width
 
 function render() {
   const d = dt(D.data);
-  $('#date').textContent = WD_NOM[d.getUTCDay()] + ', ' + MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + ' d.';
+  $('#date').textContent = (D.data > today ? 'Akcijos nuo ' + WD_GEN[d.getUTCDay()] + ', ' : WD_NOM[d.getUTCDay()] + ', ') + MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + ' d.';
   $('#title').textContent = D.antraste;
   $('#intro').textContent = D.aprasas;
   $('#src').textContent = D.saltinis;
@@ -233,7 +233,7 @@ $('#copy').addEventListener('click', () => copy());
 $('#share').addEventListener('click', async () => {
   const text = listText();
   if (navigator.share) {
-    try { await navigator.share({title: 'Pirkinių sąrašas ' + md(D.data), text}); return; }
+    try { await navigator.share({title: 'Pirkinių sąrašas · Prekių gidas', text}); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   copy(true);
