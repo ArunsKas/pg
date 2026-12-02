@@ -1,4 +1,4 @@
-// Prekių gidas: visa svetainės logika. Šio failo kas savaitę keisti nereikia.
+// Prekių gidas: visa svetainės logika. Šio failo keisti nereikia, atnaujinami tik duomenys.
 // Duomenys: duomenys/sarasai.json (kurie sąrašai rodomi) + duomenys/<sąrašas>.json (prekės).
 // Adresai: /               – pradžia (visų galiojančių sąrašų kortelės)
 //          /?s=<sąrašas>   – vienas sąrašas, pvz. /?s=2026-12-01-kur-pigiausia
@@ -82,7 +82,7 @@ function merge(guides) {
 }
 
 // ---------- Kortelės ----------
-const ALL_CARD = '<a class="gcard all" href="/?s=visos"><span class="gz">Visi sąrašai kartu</span><b>Visos šios savaitės prekės</b><p>Visų galiojančių sąrašų prekės viename pirkinių sąraše, be pasikartojimų.</p></a>';
+const ALL_CARD = '<a class="gcard all" href="/?s=visos"><span class="gz">Visi sąrašai kartu</span><b>Visos galiojančios prekės</b><p>Visų galiojančių sąrašų prekės viename pirkinių sąraše, be pasikartojimų.</p></a>';
 function cardsHtml(list, long) {
   return list.map(g => `<a class="gcard" href="/?s=${encodeURIComponent(g.slug)}"><span class="gz">${esc(g.zyme)} · ${rangeText(g.nuo, g.iki)}</span><b>${esc(g.antraste)}</b>${long && g.aprasas ? `<p>${esc(g.aprasas)}</p>` : ''}<span class="gm">${g.tinklai.map(dot).join('')} ${g.n} ${plural(g.n, 'prekė', 'prekės', 'prekių')}</span></a>`).join('');
 }
@@ -186,7 +186,7 @@ async function main() {
   }
 
   if (slug === 'visos') {
-    D = {data: active.map(g => g.data).sort().pop() || today, zyme: 'Visi sąrašai', antraste: 'Visos šios savaitės prekės',
+    D = {data: active.map(g => g.data).sort().pop() || today, zyme: 'Visi sąrašai', antraste: 'Visos galiojančios prekės',
       aprasas: 'Visų dar galiojančių sąrašų prekės vienoje vietoje. Pasižymėk, ką nori pirkti, ir išsisaugok vieną bendrą sąrašą.',
       saltinis: 'Kainos iš tinklų leidinių. Parduotuvėje gali šiek tiek skirtis.', prekes: merge(active)};
   } else {

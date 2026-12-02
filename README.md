@@ -2,11 +2,11 @@
 
 **Veikia:** https://prekiugidas.lt (repozitorija https://github.com/ArunsKas/pg, GitHub Pages iš `main` šakos, domenas per iv.lt DNS).
 
-Svetainėje duomenys atskirti nuo išvaizdos. Puslapis (`index.html`, `programa.js`, `stilius.css`) nesikeičia: atidarytas telefone jis pats nuskaito JSON duomenų failus ir iš jų sudėlioja sąrašus. Kas savaitę keičiami tik duomenys.
+Svetainėje duomenys atskirti nuo išvaizdos. Puslapis (`index.html`, `programa.js`, `stilius.css`) nesikeičia: atidarytas telefone jis pats nuskaito JSON duomenų failus ir iš jų sudėlioja sąrašus. Išėjus naujam leidiniui keičiami tik duomenys.
 
 ## Kas čia yra
 
-| Failas | Kam skirtas | Keisti kas savaitę? |
+| Failas | Kam skirtas | Keisti išėjus leidiniui? |
 |---|---|---|
 | `duomenys/sarasai.json` | Kurie sąrašai rodomi (failų vardai be `.json`) | Taip |
 | `duomenys/AAAA-MM-DD-pavadinimas.json` | Vienas sąrašas su prekėmis | Taip, naujiems sąrašams |
@@ -23,7 +23,9 @@ Svetainėje duomenys atskirti nuo išvaizdos. Puslapis (`index.html`, `programa.
 
 Varnelės bendros visiems sąrašams ir saugomos lankytojo telefone.
 
-## Kaip atnaujinti kas savaitę
+## Kaip atnaujinti, kai išeina naujas leidinys
+
+Duomenys atnaujinami ne pagal savaitės dieną, o kai tik kuris nors tinklas išleidžia naują akcijų leidinį (pvz. Maxima ir Rimi antradienį, IKI ir Lidl pirmadienį, savaitgalio ar vienos dienos leidiniai). Kiekvienas naujas leidinys = naujas ar atnaujintas sąrašo failas.
 
 1. Kiekvienam naujam sąrašui sukurk `duomenys/AAAA-MM-DD-pavadinimas.json` (nukopijuok panašų seną). Laukai:
    - `data`, `zyme` (pvz. „Dienos akcijos“, „Palyginimas“, „Tinklų TOP“), `antraste`, `aprasas`, `saltinis`, `prekes`;
@@ -33,7 +35,7 @@ Varnelės bendros visiems sąrašams ir saugomos lankytojo telefone.
 2. Įrašyk naujo failo vardą į `duomenys/sarasai.json`. Arba paleisk `python3 tikrinti.py`: jis patikrins klaidas ir pats surašys visus dar galiojančius sąrašus.
 3. Įkelk pakeistus `duomenys/` failus į GitHub (Claude tai daro pats). Po 1–2 min. prekiugidas.lt rodo naujus sąrašus.
 
-Pasibaigusios prekės ir sąrašai pasislepia patys pagal šiandienos datą, todėl per savaitę nieko keisti nereikia.
+Pasibaigusios prekės ir sąrašai pasislepia patys pagal šiandienos datą, todėl tarp leidinių nieko keisti nereikia.
 
 ### Tinklų spalvos (fiksuotos, nekeisti)
 
@@ -56,7 +58,7 @@ Keep sąrašo formatas: `🟡 ▬▬ IKI ▬▬`, po juo prekės `🟡 Kopūstai
    - Pasirink **Public** (nemokamas GitHub Pages veikia tik su vieša repozitorija)
    - Spausk **Create repository**.
 3. Atsidaryk https://github.com/ArunsKas/pg/upload (arba repozitorijoje **Add file** → **Upload files**).
-4. Išarchyvuok `svetaine_prekiugidas.zip` ir nutempk į langą visą jo turinį (failus ir aplanką `duomenys`, ne patį zip). Apačioje spausk **Commit changes**. Kas savaitę įkeli taip pat: naują `duomenys/...json` ir `index.html`.
+4. Išarchyvuok `svetaine_prekiugidas.zip` ir nutempk į langą visą jo turinį (failus ir aplanką `duomenys`, ne patį zip). Apačioje spausk **Commit changes**. Vėliau, išėjus leidiniui, įkeliami tik `duomenys/` failai.
 5. Repozitorijoje eik į **Settings** → kairėje **Pages**.
    - Source: **Deploy from a branch**
    - Branch: **main**, aplankas **/ (root)** → **Save**.
