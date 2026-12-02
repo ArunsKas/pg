@@ -40,9 +40,9 @@ function when(p) {
 function group(p) {
   if (p.nuo > today) return p.nuo === tomorrow ? 'Nuo rytojaus' : 'Vėliau';
   if (p.nuo === p.iki || p.iki === today) return 'Tik šiandien';
-  return 'Galioja dabar';
+  return 'Pigu ir kitomis dienomis';
 }
-const ORDER = ['Tik šiandien', 'Galioja dabar', 'Nuo rytojaus', 'Vėliau'];
+const ORDER = ['Tik šiandien', 'Pigu ir kitomis dienomis', 'Nuo rytojaus', 'Vėliau'];
 function rangeText(a, b) {
   const near = s => Math.round((dt(s) - dt(today)) / 864e5) <= 6;
   if (b < today) return 'baigėsi';
@@ -82,7 +82,7 @@ function merge(guides) {
 }
 
 // ---------- Kortelės ----------
-const ALL_CARD = '<a class="gcard all" href="/?s=visos"><span class="gz">Visi sąrašai kartu</span><b>Visos galiojančios prekės</b><p>Visų galiojančių sąrašų prekės viename pirkinių sąraše, be pasikartojimų.</p></a>';
+const ALL_CARD = '<a class="gcard all" href="/?s=visos"><span class="gz">Viskas viename</span><b>Visos akcijos viename sąraše</b><p>Visos šiuo metu vykstančios akcijos, be pasikartojimų.</p></a>';
 function cardsHtml(list, long) {
   return list.map(g => `<a class="gcard" href="/?s=${encodeURIComponent(g.slug)}"><span class="gz">${esc(g.zyme)} · ${rangeText(g.nuo, g.iki)}</span><b>${esc(g.antraste)}</b>${long && g.aprasas ? `<p>${esc(g.aprasas)}</p>` : ''}<span class="gm">${g.tinklai.map(dot).join('')} ${g.n} ${plural(g.n, 'prekė', 'prekės', 'prekių')}</span></a>`).join('');
 }
@@ -115,7 +115,7 @@ function renderList() {
         ${p.pastaba ? `<div class="note">${esc(p.pastaba)}</div>` : ''}
       </div></label>`;
   }
-  $('#list').innerHTML = html || '<div class="empty">Šio sąrašo akcijos jau baigėsi. <a href="/">Žiūrėk naujus sąrašus</a>.</div>';
+  $('#list').innerHTML = html || '<div class="empty">Šios akcijos jau baigėsi. <a href="/">Žiūrėk naujas</a>.</div>';
   $('#clear').hidden = checked.size === 0;
   const n = items.filter(p => checked.has(p.id)).length;
   $('#share').textContent = n ? `Išsaugoti telefone (${n})` : 'Išsaugoti telefone';
@@ -179,15 +179,15 @@ async function main() {
   if (!slug) { // pradžia
     const d = dt(today);
     $('#date').textContent = WD_NOM[d.getUTCDay()] + ', ' + MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + ' d.';
-    $('#intro').textContent = 'Pasirink sąrašą, pasižymėk, ką nori pirkti, ir išsisaugok telefone. Pasibaigusius sąrašus paslepiame patys.';
+    $('#intro').textContent = 'Pasirink, kas tau įdomu, pažymėk, ką pirksi, ir išsisaugok sąrašą telefone. Pasibaigusias akcijas paslepiame patys.';
     $('#cards').innerHTML = active.length ? (active.length > 1 ? ALL_CARD : '') + cardsHtml(active, true)
-      : '<div class="list empty">Naujus sąrašus įkelsime netrukus.</div>';
+      : '<div class="list empty">Naujas akcijas įkelsime netrukus.</div>';
     return;
   }
 
   if (slug === 'visos') {
-    D = {data: active.map(g => g.data).sort().pop() || today, zyme: 'Visi sąrašai', antraste: 'Visos galiojančios prekės',
-      aprasas: 'Visų dar galiojančių sąrašų prekės vienoje vietoje. Pasižymėk, ką nori pirkti, ir išsisaugok vieną bendrą sąrašą.',
+    D = {data: active.map(g => g.data).sort().pop() || today, zyme: 'Viskas viename', antraste: 'Visos akcijos viename sąraše',
+      aprasas: 'Visos šiuo metu vykstančios akcijos vienoje vietoje. Pažymėk, ką pirksi, ir išsisaugok vieną sąrašą telefone.',
       saltinis: 'Kainos iš tinklų leidinių. Parduotuvėje gali šiek tiek skirtis.', prekes: merge(active)};
   } else {
     const g = guides.find(g => g.slug === slug);
@@ -201,7 +201,7 @@ async function main() {
 
   document.title = 'Prekių gidas · ' + D.antraste;
   $('#date').textContent = slug === 'visos'
-    ? 'Visi sąrašai · iš ' + active.length + ' ' + plural(active.length, 'sąrašo', 'sąrašų', 'sąrašų')
+    ? 'Viskas viename · iš ' + active.length + ' ' + plural(active.length, 'sąrašo', 'sąrašų', 'sąrašų')
     : D.zyme + ' · ' + rangeText((items.length ? items : D.prekes).map(p => p.nuo).sort()[0], D.galioja_iki || (items.length ? items : D.prekes).map(p => p.iki).sort().pop());
   $('#title').textContent = D.antraste;
   $('#intro').textContent = D.aprasas;
