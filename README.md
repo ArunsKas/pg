@@ -2,6 +2,8 @@
 
 Vieno puslapio svetainė telefonui. Ją rodo GitHub Pages, o kas savaitę keičiasi tik vienas duomenų failas.
 
+**Veikia nuo 2026-12-02:** https://prekiugidas.lt (repozitorija https://github.com/ArunsKas/pg, Pages iš `main` šakos, domenas per iv.lt DNS).
+
 ## Kas čia yra
 
 | Failas | Kam skirtas |
@@ -20,7 +22,7 @@ Vieno puslapio svetainė telefonui. Ją rodo GitHub Pages, o kas savaitę keiči
    - privalomi: `tinklas` (IKI, Lidl, Maxima, Rimi, Norfa, Aibė), `preke`, `kaina`, `nuo`, `iki` (datos formatu `2026-12-06`);
    - nebūtini: `kiekis`, `sena_kaina`, `vieneto_kaina`, `kortele`, `pastaba`.
 3. Paleisk `python3 build.py`. Jei kažko trūksta, skriptas pasakys, kuriai prekei.
-4. Įkelk pakeistus failus į GitHub (žr. žemiau). Po 1–2 min. svetainė atsinaujina.
+4. Claude gali įkelti pats (repozitorija prijungta prie projekto). Rankiniu būdu: įkelk į https://github.com/ArunsKas/pg/upload du failus: naują `duomenys/AAAA-MM-DD.json` (į aplanką `duomenys`) ir `index.html`. Spausk **Commit changes**. Po 1–2 min. prekiugidas.lt atsinaujina (jei telefone matai seną, perkrauk puslapį).
 
 Puslapis pats paslepia pasibaigusias akcijas ir pagal šiandienos datą rašo „Tik šiandien“, „Paskutinė diena šiandien“ ar „Tik rytoj“, todėl per savaitę jo liesti nereikia.
 

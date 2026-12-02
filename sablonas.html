@@ -196,20 +196,28 @@ $('#list').addEventListener('change', e => {
 });
 $('#clear').addEventListener('click', () => { checked.clear(); save(); render(); });
 
+// Tekstas dalinimuisi: viena prekė = viena eilutė, be antraščių ir datų skaičiais,
+// kad Google Keep (⋮ → Rodyti žymimuosius langelius) kiekvieną eilutę paverstų varnele.
+function shortWhen(p) {
+  if (p.nuo === p.iki) return 'tik ' + WD_ACC[wd(p.nuo)];
+  const left = Math.round((dt(p.iki) - dt(today)) / 864e5);
+  const till = left <= 6 ? 'iki ' + WD_GEN[wd(p.iki)] : 'iki ' + MON[dt(p.iki).getUTCMonth()] + ' ' + dt(p.iki).getUTCDate() + ' d.';
+  return p.nuo > today ? 'nuo ' + WD_GEN[wd(p.nuo)] + ' ' + till : till;
+}
+function shortCard(k) {
+  if (!k) return '';
+  if (/AČIŪ/.test(k)) return 'su AČIŪ';
+  if (/Lidl Plus/.test(k)) return 'su Lidl Plus';
+  return 'su kortele';
+}
 function listText() {
   let sel = items.filter(p => checked.has(p.id));
   if (!sel.length) sel = items.filter(p => filter === 'Visi' || p.tinklas === filter);
-  const by = {};
-  sel.forEach(p => (by[p.tinklas] = by[p.tinklas] || []).push(p));
-  let t = 'Pirkinių sąrašas, ' + md(D.data) + '\n';
-  for (const ch of Object.keys(by).sort((a, b) => a.localeCompare(b, 'lt'))) {
-    t += '\n' + ch.toUpperCase() + '\n';
-    for (const p of by[ch]) {
-      const extra = [when(p).t.toLowerCase(), p.kortele].filter(Boolean).join('; ');
-      t += '☐ ' + p.preke + (p.kiekis ? ', ' + p.kiekis : '') + ' — ' + p.kaina + ' (' + extra + ')\n';
-    }
-  }
-  return t + '\nPrekių gidas' + (SITE ? ' · ' + SITE.replace(/^https?:\/\//, '') : '');
+  sel = [...sel].sort((a, b) => a.tinklas.localeCompare(b.tinklas, 'lt'));
+  return sel.map(p => {
+    const extra = [shortCard(p.kortele), shortWhen(p)].filter(Boolean).join(', ');
+    return p.tinklas + ': ' + p.preke + (p.kiekis ? ' ' + p.kiekis : '') + ' – ' + (p.kaina[0] === '-' ? 'nuolaida ' + p.kaina.slice(1) : p.kaina) + ' (' + extra + ')';
+  }).join('\n');
 }
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); }
 async function copy(quiet) {
@@ -225,7 +233,7 @@ $('#copy').addEventListener('click', () => copy());
 $('#share').addEventListener('click', async () => {
   const text = listText();
   if (navigator.share) {
-    try { await navigator.share({title: 'Pirkinių sąrašas', text}); return; }
+    try { await navigator.share({title: 'Pirkinių sąrašas ' + md(D.data), text}); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   copy(true);
