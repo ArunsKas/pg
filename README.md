@@ -20,7 +20,7 @@ Vieno puslapio svetainė telefonui. Ją rodo GitHub Pages, o kas savaitę keiči
 1. Nukopijuok praėjusios savaitės failą, pvz. `duomenys/2026-12-03.json` → `duomenys/2026-12-10.json`.
 2. Pakeisk `data`, `antraste`, `aprasas` ir prekių sąrašą. Prekės laukai:
    - privalomi: `tinklas` (IKI, Lidl, Maxima, Rimi, Norfa, Aibė), `preke`, `kaina`, `nuo`, `iki` (datos formatu `2026-12-06`);
-   - nebūtini: `kiekis`, `sena_kaina`, `vieneto_kaina`, `kortele`, `pastaba`.
+   - nebūtini: `trumpai` (trumpas pavadinimas Keep sąrašui, pvz. „Varškė Žemaitijos 1 kg“), `kiekis`, `sena_kaina`, `vieneto_kaina`, `kortele`, `pastaba`.
 3. Paleisk `python3 build.py`. Jei kažko trūksta, skriptas pasakys, kuriai prekei.
 4. Claude gali įkelti pats (repozitorija prijungta prie projekto). Rankiniu būdu: įkelk į https://github.com/ArunsKas/pg/upload du failus: naują `duomenys/AAAA-MM-DD.json` (į aplanką `duomenys`) ir `index.html`. Spausk **Commit changes**. Po 1–2 min. prekiugidas.lt atsinaujina (jei telefone matai seną, perkrauk puslapį).
 

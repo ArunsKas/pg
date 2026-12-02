@@ -210,14 +210,17 @@ function shortCard(k) {
   if (/Lidl Plus/.test(k)) return 'su Lidl Plus';
   return 'su kortele';
 }
+const WD_SHORT = ['sk.','pr.','an.','tr.','kt.','pn.','š.'];
 function listText() {
   let sel = items.filter(p => checked.has(p.id));
   if (!sel.length) sel = items.filter(p => filter === 'Visi' || p.tinklas === filter);
   sel = [...sel].sort((a, b) => a.tinklas.localeCompare(b.tinklas, 'lt'));
-  return sel.map(p => {
-    const extra = [shortCard(p.kortele), shortWhen(p)].filter(Boolean).join(', ');
-    return p.tinklas + ': ' + p.preke + (p.kiekis ? ' ' + p.kiekis : '') + ' – ' + (p.kaina[0] === '-' ? 'nuolaida ' + p.kaina.slice(1) : p.kaina) + ' (' + extra + ')';
-  }).join('\n');
+  const by = {};
+  sel.forEach(p => (by[p.tinklas] = by[p.tinklas] || []).push(p));
+  return Object.keys(by).map(ch => '—— ' + ch.toUpperCase() + ' ——\n' + by[ch].map(p => {
+    const day = p.nuo === p.iki ? ' · tik ' + WD_SHORT[wd(p.nuo)] : '';
+    return (p.trumpai || p.preke) + ' ' + p.kaina + day;
+  }).join('\n')).join('\n');
 }
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); }
 async function copy(quiet) {
