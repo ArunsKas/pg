@@ -220,7 +220,7 @@ function listText() {
   const DOT = {IKI: '🔴', Lidl: '🔵', Maxima: '🟠', Rimi: '🟣', Norfa: '🟢', 'Aibė': '🟤'};
   return Object.keys(by).map(ch => (DOT[ch] || '⚪') + ' ▬▬ ' + ch.toUpperCase() + ' ▬▬\n' + by[ch].map(p => {
     const day = p.nuo === p.iki ? ' · tik ' + WD_SHORT[wd(p.nuo)] : '';
-    return (p.trumpai || p.preke) + ' ' + p.kaina + day;
+    return (DOT[ch] || '⚪') + ' ' + (p.trumpai || p.preke) + ' ' + p.kaina + day;
   }).join('\n')).join('\n');
 }
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); }
