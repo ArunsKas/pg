@@ -217,7 +217,8 @@ function listText() {
   sel = [...sel].sort((a, b) => a.tinklas.localeCompare(b.tinklas, 'lt'));
   const by = {};
   sel.forEach(p => (by[p.tinklas] = by[p.tinklas] || []).push(p));
-  const DOT = {IKI: '🔴', Lidl: '🔵', Maxima: '🟠', Rimi: '🟣', Norfa: '🟢', 'Aibė': '🟤'};
+  // Fiksuotos tinklų spalvos (nekeisti, žr. README)
+  const DOT = {IKI: '🟡', Maxima: '🔴', Lidl: '🔵', Rimi: '🟠', Norfa: '🟢', 'Aibė': '🟤'};
   return Object.keys(by).map(ch => (DOT[ch] || '⚪') + ' ▬▬ ' + ch.toUpperCase() + ' ▬▬\n' + by[ch].map(p => {
     const day = p.nuo === p.iki ? ' · tik ' + WD_SHORT[wd(p.nuo)] : '';
     return (DOT[ch] || '⚪') + ' ' + (p.trumpai || p.preke) + ' ' + p.kaina + day;
