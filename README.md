@@ -1,30 +1,41 @@
-# Prekių gidas: pirkinių sąrašo svetainė
+# Prekių gidas: pirkinių sąrašų svetainė
 
-Vieno puslapio svetainė telefonui. Ją rodo GitHub Pages, o kas savaitę keičiasi tik vienas duomenų failas.
+**Veikia:** https://prekiugidas.lt (repozitorija https://github.com/ArunsKas/pg, GitHub Pages iš `main` šakos, domenas per iv.lt DNS).
 
-**Veikia nuo 2026-12-02:** https://prekiugidas.lt (repozitorija https://github.com/ArunsKas/pg, Pages iš `main` šakos, domenas per iv.lt DNS).
+Svetainėje duomenys atskirti nuo išvaizdos. Puslapis (`index.html`, `programa.js`, `stilius.css`) nesikeičia: atidarytas telefone jis pats nuskaito JSON duomenų failus ir iš jų sudėlioja sąrašus. Kas savaitę keičiami tik duomenys.
 
 ## Kas čia yra
 
-| Failas | Kam skirtas |
-|---|---|
-| `duomenys/AAAA-MM-DD.json` | Savaitės prekės. Tik šį failą reikia kurti kas savaitę |
-| `build.py` | Iš naujausio duomenų failo sugeneruoja `index.html` ir patikrina klaidas |
-| `sablonas.html` | Puslapio išvaizda ir veikimas (keisti nereikia) |
-| `index.html` | Sugeneruotas puslapis, jį ir rodo GitHub Pages |
-| `logo.png`, `favicon.png`, `apple-touch-icon.png`, `og.png` | Logotipas, ikonėlės ir paveikslėlis, kurį Facebook rodo prie nuorodos |
-| `CNAME` | Tavo domenas (sukursime prijungiant domeną) |
+| Failas | Kam skirtas | Keisti kas savaitę? |
+|---|---|---|
+| `duomenys/sarasai.json` | Kurie sąrašai rodomi (failų vardai be `.json`) | Taip |
+| `duomenys/AAAA-MM-DD-pavadinimas.json` | Vienas sąrašas su prekėmis | Taip, naujiems sąrašams |
+| `index.html`, `programa.js`, `stilius.css` | Išvaizda ir veikimas | Ne |
+| `404.html` | Gražūs adresai, pvz. prekiugidas.lt/visos/ | Ne |
+| `tikrinti.py` | Patikrina duomenis ir atnaujina `sarasai.json` (nebūtina) | Ne |
+| `logo.png`, `favicon.png`, `apple-touch-icon.png`, `og.png`, `CNAME` | Logotipas, ikonėlės, Facebook paveikslėlis, domenas | Ne |
+
+## Adresai
+
+- `prekiugidas.lt` — pradžia: visų dar galiojančių sąrašų kortelės.
+- `prekiugidas.lt/?s=2026-12-01-kur-pigiausia` (arba `prekiugidas.lt/2026-12-01-kur-pigiausia/`) — vienas sąrašas. Šią nuorodą galima dėti į Facebook įrašą.
+- `prekiugidas.lt/?s=visos` (arba `prekiugidas.lt/visos/`) — visų galiojančių sąrašų prekės kartu, be pasikartojimų.
+
+Varnelės bendros visiems sąrašams ir saugomos lankytojo telefone.
 
 ## Kaip atnaujinti kas savaitę
 
-1. Nukopijuok praėjusios savaitės failą, pvz. `duomenys/2026-12-03.json` → `duomenys/2026-12-10.json`.
-2. Pakeisk `data`, `antraste`, `aprasas` ir prekių sąrašą. Prekės laukai:
-   - privalomi: `tinklas` (IKI, Lidl, Maxima, Rimi, Norfa, Aibė), `preke`, `kaina`, `nuo`, `iki` (datos formatu `2026-12-06`);
-   - nebūtini: `trumpai` (trumpas pavadinimas Keep sąrašui, pvz. „Varškė Žemaitijos 1 kg“), `kiekis`, `sena_kaina`, `vieneto_kaina`, `kortele`, `pastaba`.
-3. Paleisk `python3 build.py`. Jei kažko trūksta, skriptas pasakys, kuriai prekei.
-4. Claude gali įkelti pats (repozitorija prijungta prie projekto). Rankiniu būdu: įkelk į https://github.com/ArunsKas/pg/upload du failus: naują `duomenys/AAAA-MM-DD.json` (į aplanką `duomenys`) ir `index.html`. Spausk **Commit changes**. Po 1–2 min. prekiugidas.lt atsinaujina (jei telefone matai seną, perkrauk puslapį).
+1. Kiekvienam naujam sąrašui sukurk `duomenys/AAAA-MM-DD-pavadinimas.json` (nukopijuok panašų seną). Laukai:
+   - `data`, `zyme` (pvz. „Dienos akcijos“, „Palyginimas“, „Tinklų TOP“), `antraste`, `aprasas`, `saltinis`, `prekes`;
+   - nebūtinas `galioja_iki`: iki kada sąrašas rodomas (kitaip imama vėliausia prekės data);
+   - prekės privalomi laukai: `tinklas` (IKI, Lidl, Maxima, Rimi, Norfa, Aibė), `preke`, `kaina`, `nuo`, `iki` (datos `2026-12-06`);
+   - prekės nebūtini laukai: `trumpai` (trumpas pavadinimas Keep sąrašui), `kiekis`, `sena_kaina`, `vieneto_kaina`, `kortele`, `pastaba`.
+2. Įrašyk naujo failo vardą į `duomenys/sarasai.json`. Arba paleisk `python3 tikrinti.py`: jis patikrins klaidas ir pats surašys visus dar galiojančius sąrašus.
+3. Įkelk pakeistus `duomenys/` failus į GitHub (Claude tai daro pats). Po 1–2 min. prekiugidas.lt rodo naujus sąrašus.
 
-### Tinklų spalvos Keep sąraše (fiksuotos, nekeisti)
+Pasibaigusios prekės ir sąrašai pasislepia patys pagal šiandienos datą, todėl per savaitę nieko keisti nereikia.
+
+### Tinklų spalvos (fiksuotos, nekeisti)
 
 | Tinklas | Ženklas |
 |---|---|
@@ -35,7 +46,7 @@ Vieno puslapio svetainė telefonui. Ją rodo GitHub Pages, o kas savaitę keiči
 | Norfa | 🟢 |
 | Aibė | 🟤 |
 
-Puslapis pats paslepia pasibaigusias akcijas ir pagal šiandienos datą rašo „Tik šiandien“, „Paskutinė diena šiandien“ ar „Tik rytoj“, todėl per savaitę jo liesti nereikia.
+Keep sąrašo formatas: `🟡 ▬▬ IKI ▬▬`, po juo prekės `🟡 Kopūstai 0,29 €/kg · tik ketv.`
 
 ## Pirmas kartas: GitHub Pages
 

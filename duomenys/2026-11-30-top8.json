@@ -1,0 +1,94 @@
+{
+  "data": "2026-11-30",
+  "zyme": "Savaitės TOP",
+  "antraste": "Savaitės TOP 8 nuolaidos",
+  "aprasas": "Aštuonios didžiausios šios savaitės nuolaidos IKI, Lidl ir Norfoje.",
+  "saltinis": "Kainos iš tinklų leidinių (49 savaitė). Parduotuvėje gali šiek tiek skirtis.",
+  "prekes": [
+    {
+      "tinklas": "Lidl",
+      "preke": "Lietuviškos bulvės",
+      "trumpai": "Bulvės",
+      "kiekis": "1 kg",
+      "kaina": "0,19 €/kg",
+      "sena_kaina": "0,49 €",
+      "nuo": "2026-12-05",
+      "iki": "2026-12-06",
+      "kortele": "Lidl Plus",
+      "pastaba": "Be kortelės 0,29 €/kg"
+    },
+    {
+      "tinklas": "IKI",
+      "preke": "ROKIŠKIO NAMINIS sviestas 82 %",
+      "trumpai": "Sviestas Rokiškio 180 g",
+      "kiekis": "180 g",
+      "kaina": "1,19 €",
+      "sena_kaina": "2,69 €",
+      "nuo": "2026-11-30",
+      "iki": "2026-12-06",
+      "kortele": "IKI kortelė"
+    },
+    {
+      "tinklas": "IKI",
+      "preke": "JACOBS KRONUNG ar CREMA kavos pupelės",
+      "trumpai": "Kavos pupelės Jacobs 1 kg",
+      "kiekis": "1 kg",
+      "kaina": "13,99 €",
+      "sena_kaina": "29,29 €",
+      "nuo": "2026-11-30",
+      "iki": "2026-12-06",
+      "kortele": "IKI kortelė"
+    },
+    {
+      "tinklas": "Norfa",
+      "preke": "KREKENAVOS pieniškos dešrelės, sveriamos",
+      "trumpai": "Dešrelės Krekenavos",
+      "kiekis": "1 kg",
+      "kaina": "2,59 €/kg",
+      "sena_kaina": "5,25 €",
+      "nuo": "2026-11-26",
+      "iki": "2026-12-09"
+    },
+    {
+      "tinklas": "Lidl",
+      "preke": "Vynuoginiai pomidorai",
+      "trumpai": "Pomidorai vynuoginiai 250 g",
+      "kiekis": "250 g",
+      "kaina": "0,99 €",
+      "sena_kaina": "1,99 €",
+      "nuo": "2026-11-30",
+      "iki": "2026-12-06"
+    },
+    {
+      "tinklas": "IKI",
+      "preke": "Minkšti kūčiukai JDC",
+      "trumpai": "Kūčiukai JDC 200 g",
+      "kiekis": "200 g",
+      "kaina": "0,79 €",
+      "sena_kaina": "1,49 €",
+      "nuo": "2026-11-30",
+      "iki": "2026-12-06",
+      "kortele": "IKI kortelė"
+    },
+    {
+      "tinklas": "Norfa",
+      "preke": "PUSRYČIŲ batonas LIETUVOS KEPĖJAS",
+      "trumpai": "Batonas Pusryčių",
+      "kiekis": "500 g",
+      "kaina": "0,49 €",
+      "sena_kaina": "0,89 €",
+      "nuo": "2026-11-26",
+      "iki": "2026-12-09"
+    },
+    {
+      "tinklas": "Norfa",
+      "preke": "BALTIA koldūnai su mėsos įdaru",
+      "trumpai": "Koldūnai Baltia 2 kg",
+      "kiekis": "2 kg",
+      "kaina": "4,39 €",
+      "sena_kaina": "7,99 €",
+      "nuo": "2026-11-26",
+      "iki": "2026-12-09"
+    }
+  ]
+}

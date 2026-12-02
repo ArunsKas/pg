@@ -1,0 +1,149 @@
+{
+  "data": "2026-12-01",
+  "zyme": "Palyginimas",
+  "galioja_iki": "2026-12-06",
+  "antraste": "Kur pigiausia šią savaitę?",
+  "aprasas": "12 kasdienių prekių: kiekvienai parinkome pigiausią tinklą pagal kainą už kg ar litrą.",
+  "saltinis": "Kainos iš IKI, Lidl, Maximos, Rimi, Norfos ir Aibės leidinių. Parduotuvėje gali šiek tiek skirtis.",
+  "prekes": [
+    {
+      "tinklas": "Maxima",
+      "preke": "Pienas FARM MILK 2,5 %",
+      "trumpai": "Pienas 1 l",
+      "kiekis": "1 l",
+      "kaina": "0,58 €",
+      "vieneto_kaina": "0,58 €/l",
+      "nuo": "2026-12-01",
+      "iki": "2026-12-07",
+      "pastaba": "Kitur: Norfa 0,69 €/l"
+    },
+    {
+      "tinklas": "Maxima",
+      "preke": "Kiaušiniai WELL DONE",
+      "trumpai": "Kiaušiniai 10 vnt.",
+      "kiekis": "10 vnt.",
+      "kaina": "1,79 €",
+      "vieneto_kaina": "0,18 €/vnt.",
+      "nuo": "2026-12-03",
+      "iki": "2026-12-06",
+      "kortele": "AČIŪ kortelė",
+      "pastaba": "Kitur: IKI 0,24 €/vnt."
+    },
+    {
+      "tinklas": "Lidl",
+      "preke": "PILOS Sviestas Extra 82 %",
+      "trumpai": "Sviestas 300 g",
+      "kiekis": "300 g",
+      "kaina": "1,39 €",
+      "vieneto_kaina": "4,63 €/kg",
+      "nuo": "2026-12-03",
+      "iki": "2026-12-06",
+      "kortele": "Lidl Plus",
+      "pastaba": "Kitur: Maxima 5,22 €/kg"
+    },
+    {
+      "tinklas": "IKI",
+      "preke": "ŽEMAITIJOS varškė 9 %",
+      "trumpai": "Varškė 1 kg",
+      "kiekis": "1 kg",
+      "kaina": "3,59 €",
+      "vieneto_kaina": "3,59 €/kg",
+      "nuo": "2026-12-03",
+      "iki": "2026-12-06",
+      "kortele": "IKI kortelė",
+      "pastaba": "Kitur: Norfa 3,73 €/kg"
+    },
+    {
+      "tinklas": "Maxima",
+      "preke": "Grietinė FARM MILK 12 %",
+      "trumpai": "Grietinė 400 g",
+      "kiekis": "400 g",
+      "kaina": "0,99 €",
+      "vieneto_kaina": "2,48 €/kg",
+      "nuo": "2026-12-01",
+      "iki": "2026-12-07",
+      "pastaba": "Kitur: Norfa 3,09 €/kg"
+    },
+    {
+      "tinklas": "IKI",
+      "preke": "Viščiukų ketvirčiai KLAIPĖDOS MAISTAS",
+      "trumpai": "Vištiena 1 kg",
+      "kiekis": "1 kg",
+      "kaina": "2,29 €",
+      "vieneto_kaina": "2,29 €/kg",
+      "nuo": "2026-11-30",
+      "iki": "2026-12-06",
+      "kortele": "IKI kortelė",
+      "pastaba": "Kitur: Maxima 2,49 €/kg"
+    },
+    {
+      "tinklas": "Norfa",
+      "preke": "KREKENAVOS virtos PUSRYTINĖS dešrelės",
+      "trumpai": "Dešrelės 600 g",
+      "kiekis": "600 g",
+      "kaina": "1,24 €",
+      "vieneto_kaina": "2,07 €/kg",
+      "nuo": "2026-11-26",
+      "iki": "2026-12-09",
+      "pastaba": "Kitur: Aibė 2,49 €/kg"
+    },
+    {
+      "tinklas": "Lidl",
+      "preke": "Lietuviškos bulvės",
+      "trumpai": "Bulvės 1 kg",
+      "kiekis": "1 kg",
+      "kaina": "0,19 €",
+      "vieneto_kaina": "0,19 €/kg",
+      "nuo": "2026-12-05",
+      "iki": "2026-12-06",
+      "kortele": "Lidl Plus",
+      "pastaba": "Kitur: Maxima 0,24 €/kg"
+    },
+    {
+      "tinklas": "Maxima",
+      "preke": "Mandarinai",
+      "trumpai": "Mandarinai 1 kg",
+      "kiekis": "1 kg",
+      "kaina": "1,29 €",
+      "vieneto_kaina": "1,29 €/kg",
+      "nuo": "2026-12-01",
+      "iki": "2026-12-07",
+      "kortele": "AČIŪ kortelė",
+      "pastaba": "Kitur: Lidl 1,39 €/kg"
+    },
+    {
+      "tinklas": "Maxima",
+      "preke": "Makaronai rageliai EXTRA LINE",
+      "trumpai": "Makaronai 400 g",
+      "kiekis": "400 g",
+      "kaina": "0,35 €",
+      "vieneto_kaina": "0,88 €/kg",
+      "nuo": "2026-12-01",
+      "iki": "2026-12-07",
+      "pastaba": "Kitur: Aibė 0,98 €/kg"
+    },
+    {
+      "tinklas": "Aibė",
+      "preke": "Kvietiniai miltai FERNANDO 550D",
+      "trumpai": "Miltai 2 kg",
+      "kiekis": "2 kg",
+      "kaina": "0,99 €",
+      "vieneto_kaina": "0,50 €/kg",
+      "nuo": "2026-11-26",
+      "iki": "2026-12-15",
+      "kortele": "JUMS kortelė",
+      "pastaba": "Kitur: Maxima 0,74 €/kg"
+    },
+    {
+      "tinklas": "Aibė",
+      "preke": "Malta kava CAFÉ BRASILEIRO",
+      "trumpai": "Kava 250 g",
+      "kiekis": "250 g",
+      "kaina": "2,49 €",
+      "vieneto_kaina": "9,96 €/kg",
+      "nuo": "2026-11-26",
+      "iki": "2026-12-15",
+      "pastaba": "Kitur: Norfa 10,98 €/kg"
+    }
+  ]
+}

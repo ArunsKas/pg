@@ -1,0 +1,117 @@
+{
+  "data": "2026-12-01",
+  "zyme": "Ne maistas",
+  "galioja_iki": "2026-12-06",
+  "antraste": "Ne maisto prekės: kur pigiau?",
+  "aprasas": "Buitinė chemija, kosmetika ir namams. Lyginame tas pačias prekes pagal kainą už skalbimą, ritinėlį ar kg.",
+  "saltinis": "Kainos iš tinklų leidinių. Parduotuvėje gali šiek tiek skirtis.",
+  "prekes": [
+    {
+      "tinklas": "Maxima",
+      "preke": "ZEWA DELUXE WHITE",
+      "trumpai": "ZEWA DELUXE tualetinis popierius",
+      "kiekis": "24 rit.",
+      "kaina": "7,99 €",
+      "sena_kaina": "17,99 €",
+      "vieneto_kaina": "0,33 €/rit.",
+      "nuo": "2026-11-17",
+      "iki": "2026-12-07",
+      "kortele": "AČIŪ kortelė",
+      "pastaba": "IKI: 0,37 €/rit."
+    },
+    {
+      "tinklas": "Lidl",
+      "preke": "PERWOLL Color arba Blossom",
+      "trumpai": "PERWOLL skystas skalbiklis",
+      "kiekis": "75 skalb., 3,75 l",
+      "kaina": "11,49 €",
+      "vieneto_kaina": "0,15 €/skalb.",
+      "nuo": "2026-11-30",
+      "iki": "2026-12-06",
+      "pastaba": "Maxima: 0,18 €/skalb."
+    },
+    {
+      "tinklas": "Lidl",
+      "preke": "ARIEL skystasis skalbiklis",
+      "trumpai": "ARIEL skystas skalbiklis",
+      "kiekis": "90 skalb., 4,05 l",
+      "kaina": "16,99 €",
+      "vieneto_kaina": "0,19 €/skalb.",
+      "nuo": "2026-11-30",
+      "iki": "2026-12-06",
+      "pastaba": "IKI: 0,25 €/skalb."
+    },
+    {
+      "tinklas": "Lidl",
+      "preke": "ARIEL kapsulės Winter Dream",
+      "trumpai": "ARIEL skalbimo kapsulės",
+      "kiekis": "60 vnt.",
+      "kaina": "16,99 €",
+      "vieneto_kaina": "0,28 €/vnt.",
+      "nuo": "2026-11-30",
+      "iki": "2026-12-06",
+      "pastaba": "Maxima: 0,44 €/vnt."
+    },
+    {
+      "tinklas": "Lidl",
+      "preke": "LENOR granulės Winter Dream",
+      "trumpai": "LENOR kvapiosios granulės",
+      "kiekis": "495 g, 46 skalb.",
+      "kaina": "7,99 €",
+      "vieneto_kaina": "16,14 €/kg",
+      "nuo": "2026-11-30",
+      "iki": "2026-12-06",
+      "pastaba": "Maxima: 20,70 €/kg"
+    },
+    {
+      "tinklas": "Rimi",
+      "preke": "SOMAT EXCELLENCE 3IN1",
+      "trumpai": "SOMAT EXCELLENCE 3in1",
+      "kiekis": "88 vnt.",
+      "kaina": "16,99 €",
+      "sena_kaina": "37,99 €",
+      "vieneto_kaina": "0,19 €/vnt.",
+      "nuo": "2026-11-17",
+      "iki": "2026-12-14",
+      "kortele": "Mano Rimi kortelė",
+      "pastaba": "Maxima: 0,24 €/vnt."
+    },
+    {
+      "tinklas": "Aibė",
+      "preke": "CIF LEMON",
+      "trumpai": "CIF valomasis pienelis",
+      "kiekis": "540 g",
+      "kaina": "2,49 €",
+      "vieneto_kaina": "4,61 €/kg",
+      "nuo": "2026-11-26",
+      "iki": "2026-12-15",
+      "pastaba": "Maxima: 5,17 €/kg"
+    },
+    {
+      "tinklas": "Rimi",
+      "preke": "GOURMET, 14 rūšių",
+      "trumpai": "GOURMET GOLD kačių ėdalas",
+      "kiekis": "85 g",
+      "kaina": "0,57 €",
+      "sena_kaina": "1,09 €",
+      "vieneto_kaina": "6,71 €/kg",
+      "nuo": "2026-12-01",
+      "iki": "2026-12-14",
+      "kortele": "Mano Rimi kortelė",
+      "pastaba": "Norfa: 6,94 €/kg"
+    },
+    {
+      "tinklas": "Maxima",
+      "preke": "WESTROM, AA arba AAA",
+      "trumpai": "Šarminės AA / AAA baterijos",
+      "kiekis": "24 vnt.",
+      "kaina": "5,49 €",
+      "sena_kaina": "9,99 €",
+      "vieneto_kaina": "0,23 €/vnt.",
+      "nuo": "2026-12-01",
+      "iki": "2026-12-07",
+      "kortele": "AČIŪ kortelė",
+      "pastaba": "Lidl: 0,35 €/vnt."
+    }
+  ]
+}

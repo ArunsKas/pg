@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Prekių gidas</title>
+<script>
+// Gražūs adresai: prekiugidas.lt/visos/ arba prekiugidas.lt/2026-12-01-kur-pigiausia/ → /?s=...
+var s = location.pathname.replace(/^\/+|\/+$/g, '');
+location.replace(s && /^[a-z0-9-]+$/.test(s) ? '/?s=' + s : '/');
+</script>
+<p><a href="/">Prekių gidas</a></p>
