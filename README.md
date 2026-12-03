@@ -103,3 +103,9 @@ TXT įrašas reikalingas tik domeno patvirtinimui GitHub'e. Jei iv.lt vardo lauk
 7. Išsaugok. Patikrinti, ar įsigaliojo, gali https://dnschecker.org (įvesk domeną, tipas A, turi rodyti 185.199.x.153).
 
 Jei domenui iv.lt pas tave veikia ir talpinimas (hostingas) su svetaine, perjungus A įrašus ta svetainė nustos rodytis tuo adresu.
+
+## Nauja versija (bandymui): prekiugidas.lt/nauja/
+
+Aplanke `nauja/` yra nauja svetainės versija: rinkinio prekes galima braukti (į dešinę – į savo sąrašą, į kairę – nedomina), įrašyti savo prekes, grąžinti paslėptas. Ji naudoja tuos pačius `duomenys/*.json`, todėl atnaujinant duomenis nieko papildomai daryti nereikia. Lankytojo pasirinkimai saugomi tik jo naršyklėje (raktas `pg2`). Senos varnelės (`pg-pazymeta`) vieną kartą perkeliamos į naują sąrašą.
+
+Adresai: `/nauja/` (rinkiniai), `/nauja/#s-<sąrašas>` arba `/nauja/?s=<sąrašas>`, `/nauja/#mano`, `/nauja/#paslepta`.
