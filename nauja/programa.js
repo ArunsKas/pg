@@ -1,0 +1,397 @@
+// Prekių gidas v2: braukiami akcijų rinkiniai, asmeninis sąrašas ir paslėptos prekės.
+// Duomenys tie patys: duomenys/sarasai.json + duomenys/<sąrašas>.json (žr. README.md).
+// Viskas, ką lankytojas pasirenka, saugoma tik jo naršyklėje (localStorage 'pg2').
+// Adresai: #            – rinkiniai
+//          #s-<sąrašas> – vienas rinkinys (senas ?s=<sąrašas> irgi veikia)
+//          #mano        – mano sąrašas
+//          #paslepta    – paslėptos prekės
+{
+const $ = s => document.querySelector(s);
+const WD_NOM = ['sekmadienis','pirmadienis','antradienis','trečiadienis','ketvirtadienis','penktadienis','šeštadienis'];
+const WD_ACC = ['sekmadienį','pirmadienį','antradienį','trečiadienį','ketvirtadienį','penktadienį','šeštadienį'];
+const WD_GEN = ['sekmadienio','pirmadienio','antradienio','trečiadienio','ketvirtadienio','penktadienio','šeštadienio'];
+const WD_SHORT = ['sekm.','pirm.','antr.','treč.','ketv.','penkt.','šešt.'];
+const MON = ['sausio','vasario','kovo','balandžio','gegužės','birželio','liepos','rugpjūčio','rugsėjo','spalio','lapkričio','gruodžio'];
+// Fiksuotos tinklų spalvos (nekeisti, žr. README): emoji Keep sąrašui ir atitinkamos spalvos ekranui
+const DOTS = {IKI: '🟡', Maxima: '🔴', Lidl: '🔵', Rimi: '🟠', Norfa: '🟢', 'Aibė': '🟤'};
+const COLORS = {IKI: '#FFD23F', Maxima: '#E63946', Lidl: '#1F5FD1', Rimi: '#F28C28', Norfa: '#2A9D8F', 'Aibė': '#8B5A2B'};
+const dot = ch => DOTS[ch] || '⚪';
+const dotHtml = ch => `<i class="dot" style="background:${COLORS[ch] || '#ccc'}"></i>`;
+
+const today = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Vilnius'}).format(new Date());
+const dt = s => new Date(s + 'T12:00:00Z');
+const wd = s => dt(s).getUTCDay();
+const md = s => s.slice(5).replace('-', '.');
+const addDays = (s, n) => { const d = dt(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const tomorrow = addDays(today, 1);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : (n % 10 === 0 || (n % 100 > 10 && n % 100 < 20)) ? c : b;
+const norm = s => s.toLowerCase().replace(/[^a-z0-9ąčęėįšųūž]+/g, '-').replace(/^-|-$/g, '');
+const num = s => { const m = /^(\d+(?:,\d+)?)\s*€$/.exec(String(s || '').trim()); return m ? parseFloat(m[1].replace(',', '.')) : null; };
+const ICON = {
+  check: '<svg viewBox="0 0 16 16" fill="none" stroke="#FFD23F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
+  x: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>',
+  undo: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h9a5 5 0 0 1 0 10H8"/></svg>',
+  plus: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>',
+};
+
+function when(p) {
+  const a = p.nuo, b = p.iki;
+  if (b < today) return {t: 'Akcija baigėsi', c: 'gone'};
+  if (a === b) {
+    if (a === today) return {t: 'Tik šiandien', c: 'hot'};
+    if (a === tomorrow) return {t: 'Tik rytoj, ' + md(a), c: 'soon'};
+    return {t: 'Tik ' + WD_ACC[wd(a)] + ', ' + md(a), c: 'soon'};
+  }
+  if (a > today) return {t: 'Nuo ' + (a === tomorrow ? 'rytojaus' : md(a)) + ' iki ' + md(b), c: 'soon'};
+  if (b === today) return {t: 'Paskutinė diena šiandien', c: 'hot'};
+  if (b === tomorrow) return {t: 'Baigiasi rytoj', c: 'hot'};
+  const left = Math.round((dt(b) - dt(today)) / 864e5);
+  return {t: 'Iki ' + (left <= 6 ? WD_GEN[wd(b)] + ', ' : '') + md(b), c: ''};
+}
+function rangeText(a, b) {
+  const near = s => Math.round((dt(s) - dt(today)) / 864e5) <= 6;
+  if (b < today) return 'baigėsi';
+  if (a > today) return a === b ? 'tik ' + WD_ACC[wd(a)] : 'nuo ' + (a === tomorrow ? 'rytojaus' : WD_GEN[wd(a)]);
+  if (b === today) return 'galioja tik šiandien';
+  return 'galioja iki ' + (near(b) ? WD_GEN[wd(b)] : md(b));
+}
+const offPct = p => { const a = num(p.kaina), b = num(p.sena_kaina); return a && b && b > a ? Math.round((1 - a / b) * 100) : 0; };
+function tagsHtml(p) {
+  const w = when(p);
+  return `<span class="when ${w.c}">${w.t}</span>${p.kortele ? `<span>💳 ${esc(p.kortele)}</span>` : '<span class="free">Be kortelės</span>'}`;
+}
+const SNAP = ['tinklas', 'preke', 'trumpai', 'kiekis', 'kaina', 'sena_kaina', 'vieneto_kaina', 'nuo', 'iki', 'kortele', 'pastaba'];
+const snap = p => Object.fromEntries(SNAP.filter(k => p[k] != null).map(k => [k, p[k]]));
+
+// ---------- Būsena telefone ----------
+const KEY = 'pg2';
+let S = {list: [], own: [], hid: {}, view: 'deck'};
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} renderTabs(); };
+const inList = id => S.list.some(x => x.id === id);
+for (const [id, h] of Object.entries(S.hid)) if (!h.p || h.p.iki < today) delete S.hid[id];
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+
+// ---------- Duomenys ----------
+let SETS = [], ALL = [];
+async function getJSON(url) {
+  const r = await fetch(url, {cache: 'no-cache'});
+  if (!r.ok) throw new Error(url + ': ' + r.status);
+  return r.json();
+}
+async function load() {
+  const pre = window.PG_DATA;
+  const idx = pre ? pre.sarasai : (await getJSON('/duomenys/sarasai.json')).sarasai;
+  const raw = await Promise.all(idx.map(s => pre ? pre.lists[s] : getJSON('/duomenys/' + s + '.json').catch(e => { console.warn(e); return null; })));
+  const byId = new Map();
+  SETS = raw.map((d, i) => d && {slug: idx[i], d}).filter(Boolean).map(({slug, d}) => {
+    const items = d.prekes.map(p => {
+      const id = norm(p.tinklas + '-' + p.preke + '-' + p.nuo);
+      if (!byId.has(id)) byId.set(id, {...p, id, old: norm(p.tinklas + '-' + p.preke)});
+      return byId.get(id);
+    }).filter(p => p.iki >= today);
+    const ps = d.prekes;
+    return {slug, d, items, nuo: ps.map(p => p.nuo).sort()[0], iki: d.galioja_iki || ps.map(p => p.iki).sort().pop(),
+      tinklai: [...new Set(ps.map(p => p.tinklas))].sort((a, b) => a.localeCompare(b, 'lt'))};
+  }).filter(g => g.iki >= today && g.items.length).sort((a, b) => b.d.data.localeCompare(a.d.data));
+  ALL = [...byId.values()].filter(p => p.iki >= today);
+  // Senos svetainės varnelės (pg-pazymeta) pereina į Mano sąrašą vieną kartą
+  try {
+    if (!S.migrated) {
+      const old = new Set(JSON.parse(localStorage.getItem('pg-pazymeta') || '[]'));
+      for (const p of ALL) if (old.has(p.old) && !inList(p.id)) S.list.push({id: p.id, p: snap(p), t: Date.now()});
+      S.migrated = 1; save();
+    }
+  } catch (e) {}
+}
+
+// ---------- Veiksmai su atšaukimu ----------
+let last = null;
+function act(type, p, quiet) {
+  last = {type, id: p.id, list: JSON.stringify(S.list), hid: JSON.stringify(S.hid)};
+  if (type === 'add') { delete S.hid[p.id]; if (!inList(p.id)) S.list.push({id: p.id, p: snap(p), t: Date.now()}); }
+  if (type === 'hide') { S.list = S.list.filter(x => x.id !== p.id); S.hid[p.id] = {p: snap(p), t: Date.now()}; }
+  if (type === 'remove') S.list = S.list.filter(x => x.id !== p.id);
+  if (type === 'unhide') delete S.hid[p.id];
+  save();
+  if (!quiet) toast({add: 'Įdėta į sąrašą', hide: 'Paslėpta', remove: 'Išimta iš sąrašo', unhide: 'Grąžinta'}[type], true);
+}
+function undo() {
+  if (!last) return;
+  S.list = JSON.parse(last.list); S.hid = JSON.parse(last.hid); last = null;
+  save(); toast('Atšaukta'); route();
+}
+function toast(m, canUndo) {
+  const t = $('#toast');
+  t.querySelector('span').textContent = m;
+  t.querySelector('button').hidden = !canUndo;
+  t.classList.add('on'); clearTimeout(toast.h);
+  toast.h = setTimeout(() => t.classList.remove('on'), canUndo ? 4000 : 2400);
+}
+
+// ---------- Braukimas ----------
+// el juda pirštu; į dešinę > riba = onRight, į kairę = onLeft. Nuo ekrano krašto nepradedama (telefono „atgal“ gestas).
+function swipe(el, {onLeft, onRight, onMove, tilt}) {
+  let x0, y0, dx = 0, t0, active = false, locked = false, id = null;
+  el.addEventListener('pointerdown', e => {
+    if (e.button > 0 || e.target.closest('button,input,a')) return;
+    if (e.clientX < 24 || e.clientX > innerWidth - 24) return;
+    x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); dx = 0; active = true; locked = false; id = e.pointerId;
+    el.classList.remove('back', 'fly');
+  });
+  el.addEventListener('pointermove', e => {
+    if (!active || e.pointerId !== id) return;
+    const ddx = e.clientX - x0, ddy = e.clientY - y0;
+    if (!locked) {
+      if (Math.abs(ddy) > 10 && Math.abs(ddy) > Math.abs(ddx)) { active = false; return; }
+      if (Math.abs(ddx) < 10) return;
+      locked = true; try { el.setPointerCapture(id); } catch (_) {}
+    }
+    dx = ddx;
+    el.style.transform = `translateX(${dx}px)` + (tilt ? ` rotate(${dx / 18}deg)` : '');
+    onMove && onMove(dx / el.offsetWidth);
+  });
+  const end = () => {
+    if (!active) return; active = false;
+    if (!locked) return;
+    setTimeout(() => { locked = false; }, 60);
+    const w = el.offsetWidth, v = Math.abs(dx) / Math.max(1, Date.now() - t0);
+    if (Math.abs(dx) > w * 0.3 || (Math.abs(dx) > 50 && v > 0.6)) {
+      const dir = dx > 0 ? 1 : -1;
+      el.classList.add('fly');
+      el.style.transform = `translateX(${dir * w * 1.4}px)` + (tilt ? ` rotate(${dir * 20}deg)` : '');
+      setTimeout(() => (dir > 0 ? onRight : onLeft)(), 220);
+    } else {
+      el.classList.add('back'); el.style.transform = ''; onMove && onMove(0);
+    }
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('click', e => { if (locked) { e.preventDefault(); e.stopPropagation(); } }, true);
+}
+
+// ---------- Ekranai ----------
+const view = $('#view');
+function renderTabs() {
+  const n = S.list.filter(x => !x.done).length + S.own.filter(x => !x.done).length;
+  const h = Object.keys(S.hid).length;
+  $('#n-mano').hidden = !n; $('#n-mano').textContent = n;
+  $('#n-hid').hidden = !h; $('#n-hid').textContent = h;
+}
+function setTab(t) { document.querySelectorAll('nav.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.t === t ? 'page' : 'false')); }
+const seen = g => g.items.filter(p => inList(p.id) || S.hid[p.id]).length;
+
+function home() {
+  setTab('akcijos');
+  const d = dt(today);
+  const all = SETS.length > 1 ? {slug: 'visos', d: {antraste: 'Visos akcijos vienoje vietoje', aprasas: 'Visų rinkinių prekės iš eilės, be pasikartojimų.'}, items: ALL, all: 1} : null;
+  const card = g => {
+    const s = seen(g), n = g.items.length;
+    return `<a class="set${g.all ? ' all' : ''}" href="#s-${esc(g.slug)}">
+      <small>${g.all ? 'Viskas viename' : esc(g.d.zyme) + ' · ' + rangeText(g.nuo, g.iki)}</small>
+      <b>${esc(g.d.antraste)}</b>${g.d.aprasas ? `<p>${esc(g.d.aprasas)}</p>` : ''}
+      <div class="meta"><span>${g.all ? '' : `<span class="dots">${g.tinklai.map(dotHtml).join('')}</span> `}${s ? `${s} iš ${n} peržiūrėta` : `${n} ${plural(n, 'prekė', 'prekės', 'prekių')}`}</span>
+      <span class="bar"${s ? '' : ' hidden'}><i style="width:${Math.round(s / n * 100)}%"></i></span></div></a>`;
+  };
+  view.innerHTML = `<div class="date">${WD_NOM[d.getUTCDay()]}, ${MON[d.getUTCMonth()]} ${d.getUTCDate()} d.</div>
+    <h1>Akcijų rinkiniai</h1>
+    <p class="intro">Atsidaryk rinkinį ir braukyk: į dešinę – į savo sąrašą, į kairę – nedomina. Sąrašas lieka tavo telefone.</p>
+    <div class="sets">${SETS.length ? [all, ...SETS].filter(Boolean).map(card).join('') : '<div class="list empty">Naujas akcijas įkelsime netrukus.</div>'}</div>
+    <footer>Kainos iš tinklų leidinių, parduotuvėje gali šiek tiek skirtis. Naujausi rinkiniai pirmiausia pasirodo <a href="https://www.instagram.com/prekiugidas/">Instagram</a> ir <a href="https://www.facebook.com/profile.php?id=61596909817906">Facebook</a>.</footer>`;
+}
+
+function setView(slug) {
+  setTab('akcijos');
+  const g = slug === 'visos' ? {slug, d: {antraste: 'Visos akcijos vienoje vietoje', zyme: 'Viskas viename', saltinis: 'Kainos iš tinklų leidinių. Parduotuvėje gali šiek tiek skirtis.'}, items: ALL}
+    : SETS.find(g => g.slug === slug);
+  if (!g) { location.hash = ''; return; }
+  document.title = 'Prekių gidas · ' + g.d.antraste;
+  const head = `<a class="back" href="#">← Visi rinkiniai</a>
+    <h1>${esc(g.d.antraste)}</h1>
+    <div class="seg" role="group" aria-label="Rodymas"><button data-v="deck" aria-pressed="${S.view === 'deck'}">Kortelės</button><button data-v="list" aria-pressed="${S.view === 'list'}">Sąrašas</button></div>`;
+  const total = g.items.length;
+  const queue = g.items.filter(p => !inList(p.id) && !S.hid[p.id]);
+  const foot = g.d.saltinis ? `<footer>${esc(g.d.saltinis)}</footer>` : '';
+  if (S.view === 'deck') {
+    if (!queue.length) {
+      const inSet = g.items.filter(p => inList(p.id)).length;
+      view.innerHTML = head + `<div class="done-box"><b>Viskas peržiūrėta</b>
+        <p>Iš šio rinkinio sąraše ${inSet} ${plural(inSet, 'prekė', 'prekės', 'prekių')}.</p>
+        <a class="btn main" href="#mano">Atidaryti mano sąrašą</a><a class="btn" href="#">Kiti rinkiniai</a></div>
+        <button class="act undo more" id="undo-last" ${last ? '' : 'hidden'}>Atšaukti paskutinį</button>` + foot;
+    } else {
+      const p = queue[0], off = offPct(p), nr = total - queue.length + 1;
+      view.innerHTML = head + `<div class="deck">
+        ${queue[1] ? '<div class="card next"><div></div></div>' : ''}
+        <article class="card" id="card" aria-label="${esc(p.preke)}">
+          <div class="top"><span class="ch">${dotHtml(p.tinklas)}${esc(p.tinklas)}</span><span class="nr">${nr} / ${total}</span></div>
+          <div class="nm">${esc(p.preke)}</div>${p.kiekis ? `<div class="qty">${esc(p.kiekis)}</div>` : ''}
+          <div class="price"><b>${esc(p.kaina)}</b>${p.sena_kaina ? `<s>${esc(p.sena_kaina)}</s>` : ''}${off >= 5 ? `<span class="off">−${off} %</span>` : ''}</div>
+          ${p.vieneto_kaina ? `<div class="unit">${esc(p.vieneto_kaina)}</div>` : ''}
+          <div class="tags">${tagsHtml(p)}</div>
+          ${p.pastaba ? `<div class="note">${esc(p.pastaba)}</div>` : ''}
+          <span class="stamp add">Į SĄRAŠĄ</span><span class="stamp hide">NEDOMINA</span>
+        </article></div>
+        <div class="acts"><button class="act no" id="b-no" aria-label="Nedomina">${ICON.x}Nedomina</button>
+          <button class="act undo" id="b-undo" aria-label="Atšaukti" ${last ? '' : 'disabled'}>${ICON.undo}</button>
+          <button class="act yes" id="b-yes" aria-label="Į sąrašą">${ICON.plus}Į sąrašą</button></div>
+        <p class="hint">Braukite kortelę į dešinę arba į kairę</p>` + foot;
+      const c = $('#card'), sa = c.querySelector('.stamp.add'), sh = c.querySelector('.stamp.hide');
+      const go = t => { act(t, p, true); setView(slug); };
+      swipe(c, {tilt: true, onRight: () => go('add'), onLeft: () => go('hide'),
+        onMove: f => { sa.style.opacity = Math.max(0, Math.min(1, f * 3)); sh.style.opacity = Math.max(0, Math.min(1, -f * 3)); }});
+      const fly = (dir, t) => { c.classList.add('fly'); c.style.transform = `translateX(${dir * c.offsetWidth * 1.4}px) rotate(${dir * 20}deg)`; setTimeout(() => go(t), 220); };
+      $('#b-yes').onclick = () => fly(1, 'add');
+      $('#b-no').onclick = () => fly(-1, 'hide');
+      $('#b-undo').onclick = undo;
+    }
+  } else {
+    const shown = g.items.filter(p => !S.hid[p.id]);
+    const hidN = total - shown.length;
+    view.innerHTML = head + `<div class="list">${shown.map(p => rowHtml(p, 'set')).join('') || '<div class="empty">Visas šio rinkinio prekes paslėpei.</div>'}</div>
+      ${hidN ? `<a class="more" href="#paslepta">Paslėpta ${hidN} ${plural(hidN, 'prekė', 'prekės', 'prekių')} · rodyti</a>` : ''}` + foot;
+    bindRows(p => S.hid[p.id] ? null : p, {
+      right: p => act('add', p), left: p => act('hide', p), redraw: () => setView(slug)}, g.items);
+  }
+  const ul = $('#undo-last'); if (ul) ul.onclick = undo;
+  view.querySelectorAll('.seg button').forEach(b => b.onclick = () => { S.view = b.dataset.v; save(); setView(slug); });
+}
+
+function rowHtml(p, mode, extra) {
+  const on = inList(p.id), x = extra || {};
+  const left = mode === 'set' ? `<button class="ib plus${on ? ' on' : ''}" data-a="toggle" aria-label="${on ? 'Išimti iš sąrašo' : 'Į sąrašą'}">${on ? '✓' : ICON.plus}</button>`
+    : mode === 'mano' ? `<button class="cb" data-a="done" aria-label="Nupirkta">${ICON.check}</button>` : '';
+  const right = mode === 'hid' ? '<button class="btn" data-a="unhide">Grąžinti</button>'
+    : mode === 'mano' ? `<button class="ib x" data-a="del" aria-label="Išimti">${ICON.x}</button>` : '';
+  const under = mode === 'hid' ? '' : `<div class="under r">${mode === 'set' ? 'Į SĄRAŠĄ' : 'NUPIRKTA'}</div><div class="under l">${mode === 'set' ? 'NEDOMINA' : 'IŠIMTI'}</div>`;
+  const body = p.own ? `<div class="mid"><div class="nm">${esc(p.txt)}</div></div>`
+    : `<div class="mid"><div class="top" style="display:flex;gap:10px"><div class="nm" style="flex:1">${esc(p.preke)}${p.kiekis ? ` <i>${esc(p.kiekis)}</i>` : ''}</div>
+      <div class="pr"><b>${esc(p.kaina)}</b>${p.sena_kaina ? `<s>${esc(p.sena_kaina)}</s>` : ''}</div></div>
+      <div class="tags">${mode === 'mano' ? '' : `<span class="ch" style="padding:2px 8px 2px 4px">${dotHtml(p.tinklas)}${esc(p.tinklas)}</span>`}${tagsHtml(p)}</div></div>`;
+  return `<div class="row${on && mode === 'set' ? ' on' : ''}${x.done ? ' bought' : ''}${!p.own && p.iki < today ? ' gone' : ''}" data-id="${esc(p.id)}">${under}<div class="in">${left}${body}${right}</div></div>`;
+}
+function bindRows(get, h, pool) {
+  view.querySelectorAll('.row').forEach(r => {
+    const p = pool.find(q => q.id === r.dataset.id); if (!p) return;
+    const inner = r.querySelector('.in');
+    if (h.right || h.left) swipe(inner, {
+      onRight: () => { h.right && h.right(p); h.redraw(); },
+      onLeft: () => { h.left && h.left(p); h.redraw(); },
+    });
+    r.querySelectorAll('[data-a]').forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      const a = b.dataset.a;
+      if (a === 'toggle') inList(p.id) ? act('remove', p) : act('add', p);
+      if (a === 'unhide') act('unhide', p);
+      if (a === 'done' || a === 'del') (a === 'done' ? h.right : h.left)(p);
+      h.redraw();
+    });
+  });
+}
+
+function mano() {
+  setTab('mano');
+  document.title = 'Prekių gidas · Mano sąrašas';
+  const items = S.list.map(x => ({...x.p, id: x.id, done: x.done}))
+    .sort((a, b) => a.tinklas.localeCompare(b.tinklas, 'lt') || (a.iki < today) - (b.iki < today) || a.iki.localeCompare(b.iki));
+  const own = S.own.map(o => ({id: o.id, txt: o.txt, done: o.done, own: 1}));
+  let html = '', ch = '';
+  for (const p of items) {
+    if (p.tinklas !== ch) { ch = p.tinklas; html += `<div class="grp">${dotHtml(ch)}${esc(ch)}</div>`; }
+    html += rowHtml(p, 'mano', {done: p.done});
+  }
+  if (own.length) html += `<div class="grp">📝 Kita</div>` + own.map(p => rowHtml(p, 'mano', {done: p.done})).join('');
+  const total = items.length + own.length, bought = items.concat(own).filter(p => p.done).length;
+  view.innerHTML = `<h1 style="margin-top:22px">Mano sąrašas</h1>
+    <p class="intro">${total ? `${total} ${plural(total, 'prekė', 'prekės', 'prekių')}${bought ? `, nupirkta ${bought}` : ''}. Parduotuvėje pažymėk, ką jau įsidėjai į krepšelį.` : 'Kol kas tuščia.'}</p>
+    <form class="add" id="add"><input id="own-txt" placeholder="Pridėk savo, pvz. duona" maxlength="80" autocomplete="off" aria-label="Savas įrašas"><button class="btn main">Pridėti</button></form>
+    <div class="list">${html || `<div class="empty"><b>Sąrašas tuščias</b>Atsidaryk <a href="#">akcijų rinkinį</a> ir braukyk prekes į dešinę. Arba įrašyk savo prekę viršuje.</div>`}</div>
+    ${total ? `<div class="share"><button class="btn main" id="b-share">Išsaugoti telefone</button><button class="btn" id="b-copy">Kopijuoti</button></div>` : ''}
+    ${bought ? '<button class="more" id="b-clear">Išimti nupirktas</button>' : ''}
+    <p class="small">Sąrašas saugomas tik šiame telefone ir šioje naršyklėje. Kad nedingtų, įsidėk prekiugidas.lt į telefono pradžios ekraną (naršyklės meniu → „Pridėti prie pradžios ekrano“).</p>`;
+  const find = id => S.list.find(x => x.id === id) || S.own.find(x => x.id === id);
+  const all = items.concat(own);
+  bindRows(null, {
+    right: p => { const x = find(p.id); if (x) { x.done = !x.done; save(); } },
+    left: p => {
+      last = {list: JSON.stringify(S.list), hid: JSON.stringify(S.hid), own: JSON.stringify(S.own)};
+      S.list = S.list.filter(x => x.id !== p.id); S.own = S.own.filter(x => x.id !== p.id); save(); toast('Išimta iš sąrašo', true);
+    },
+    redraw: mano}, all);
+  $('#add').onsubmit = e => {
+    e.preventDefault();
+    const t = $('#own-txt').value.trim(); if (!t) return;
+    S.own.push({id: 'own-' + Date.now(), txt: t, done: false}); save(); mano();
+    $('#own-txt').focus();
+  };
+  if ($('#b-share')) {
+    $('#b-share').onclick = async () => {
+      const text = listText();
+      if (navigator.share) {
+        try { await navigator.share({title: 'Pirkinių sąrašas', text}); return; }
+        catch (e) { if (e.name === 'AbortError') return; }
+      }
+      copy(text, 'Sąrašas nukopijuotas. Įklijuok jį į Keep ar užrašus.');
+    };
+    $('#b-copy').onclick = () => copy(listText(), 'Nukopijuota. Įklijuok į užrašus ar žinutę.');
+  }
+  if ($('#b-clear')) $('#b-clear').onclick = () => {
+    last = {list: JSON.stringify(S.list), hid: JSON.stringify(S.hid), own: JSON.stringify(S.own)};
+    S.list = S.list.filter(x => !x.done); S.own = S.own.filter(x => !x.done); save(); mano(); toast('Nupirktos išimtos', true);
+  };
+}
+// Keep formatas (fiksuotas): '🟡 ▬▬ IKI ▬▬', po juo '🟡 Kopūstai 0,29 €/kg · tik ketv.'
+function listText() {
+  const items = S.list.filter(x => !x.done).map(x => x.p).sort((a, b) => a.tinklas.localeCompare(b.tinklas, 'lt'));
+  const by = {};
+  items.forEach(p => (by[p.tinklas] = by[p.tinklas] || []).push(p));
+  const parts = Object.keys(by).map(ch => dot(ch) + ' ▬▬ ' + ch.toUpperCase() + ' ▬▬\n' + by[ch].map(p => {
+    const day = p.nuo === p.iki ? ' · tik ' + WD_SHORT[wd(p.nuo)] : p.nuo > today ? ' · nuo ' + WD_SHORT[wd(p.nuo)] : '';
+    return dot(ch) + ' ' + (p.trumpai || p.preke) + ' ' + p.kaina + day;
+  }).join('\n'));
+  const own = S.own.filter(o => !o.done);
+  if (own.length) parts.push('📝 ▬▬ KITA ▬▬\n' + own.map(o => '📝 ' + o.txt).join('\n'));
+  return parts.join('\n');
+}
+async function copy(t, msg) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) {
+    const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0';
+    document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (_) {} a.remove();
+  }
+  toast(msg);
+}
+
+function paslepta() {
+  setTab('paslepta');
+  document.title = 'Prekių gidas · Paslėptos';
+  const items = Object.entries(S.hid).map(([id, h]) => ({...h.p, id, t: h.t})).sort((a, b) => b.t - a.t);
+  view.innerHTML = `<h1 style="margin-top:22px">Paslėptos prekės</h1>
+    <p class="intro">Čia prekės, kurias nubraukei į kairę. Pasibaigus akcijai jos dingsta pačios.</p>
+    <div class="list">${items.map(p => rowHtml(p, 'hid')).join('') || '<div class="empty"><b>Nieko nepaslėpta</b>Rinkinyje braukite prekę į kairę, jei jos nereikia.</div>'}</div>
+    ${items.length > 1 ? '<button class="more" id="b-all">Grąžinti visas</button>' : ''}`;
+  bindRows(null, {redraw: paslepta}, items);
+  if ($('#b-all')) $('#b-all').onclick = () => { last = {list: JSON.stringify(S.list), hid: JSON.stringify(S.hid)}; S.hid = {}; save(); paslepta(); toast('Visos grąžintos', true); };
+}
+
+function route() {
+  const h = location.hash.slice(1);
+  scrollTo(0, 0);
+  if (h.startsWith('s-')) setView(h.slice(2));
+  else if (h === 'mano') mano();
+  else if (h === 'paslepta') paslepta();
+  else { document.title = 'Prekių gidas · Akcijų rinkiniai'; home(); }
+}
+
+// ---------- Paleidimas ----------
+$('#toast button').onclick = () => { if (last && last.own) S.own = JSON.parse(last.own); undo(); };
+const q = new URLSearchParams(location.search).get('s');
+if (q && !location.hash) history.replaceState(null, '', location.pathname + '#s-' + q);
+addEventListener('hashchange', route);
+renderTabs();
+load().then(route).catch(e => {
+  console.error(e);
+  view.innerHTML = '<div class="list empty" style="margin-top:22px">Nepavyko įkelti akcijų. Perkrauk puslapį.</div>';
+});
+}
