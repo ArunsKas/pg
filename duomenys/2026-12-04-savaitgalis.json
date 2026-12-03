@@ -1,0 +1,189 @@
+{
+  "data": "2026-12-04",
+  "zyme": "Dienos akcijos",
+  "antraste": "Savaitgalį pigiau",
+  "aprasas": "Kas pigiau penktadienį, šeštadienį ir sekmadienį (gruodžio 4–6 d.). Pasižymėk, ką nori pirkti, ir išsisaugok sąrašą telefone.",
+  "saltinis": "Kainos iš IKI, Lidl, Rimi ir Maximos leidinių (2026 m. 49 savaitė). Parduotuvėje gali šiek tiek skirtis.",
+  "galioja_iki": "2026-12-06",
+  "prekes": [
+    {
+      "tinklas": "IKI",
+      "preke": "NESCAFE DOLCE GUSTO kavos kapsulės",
+      "trumpai": "Kavos kapsulės Dolce Gusto",
+      "kiekis": "įvairių rūšių",
+      "kaina": "1+1",
+      "nuo": "2026-12-04",
+      "iki": "2026-12-04",
+      "pastaba": "Abi dėžutės turi būti tos pačios kainos"
+    },
+    {
+      "tinklas": "Lidl",
+      "preke": "Atrinktos OCEAN SEA krevetės",
+      "trumpai": "Krevetės Ocean Sea",
+      "kaina": "-25 %",
+      "nuo": "2026-12-04",
+      "iki": "2026-12-04",
+      "kortele": "Lidl Plus kuponas"
+    },
+    {
+      "tinklas": "IKI",
+      "preke": "Šokolado plytelės",
+      "trumpai": "Šokoladas",
+      "kiekis": "įvairių rūšių",
+      "kaina": "-40 %",
+      "nuo": "2026-12-05",
+      "iki": "2026-12-05",
+      "kortele": "IKI kortelė",
+      "pastaba": "Netaikoma prekėms, kurios jau su akcija"
+    },
+    {
+      "tinklas": "Lidl",
+      "preke": "Atrinkti PIKOK gaminiai",
+      "trumpai": "Pikok gaminiai",
+      "kiekis": "100 g",
+      "kaina": "-25 %",
+      "nuo": "2026-12-05",
+      "iki": "2026-12-05",
+      "kortele": "Lidl Plus kuponas"
+    },
+    {
+      "tinklas": "IKI",
+      "preke": "Makaronai ir užpilami makaronai",
+      "trumpai": "Makaronai",
+      "kiekis": "įvairių rūšių",
+      "kaina": "-50 %",
+      "nuo": "2026-12-06",
+      "iki": "2026-12-06",
+      "kortele": "IKI kortelė",
+      "pastaba": "Netaikoma prekėms, kurios jau su akcija"
+    },
+    {
+      "tinklas": "Lidl",
+      "preke": "Atrinkti ALESTO riešutai",
+      "trumpai": "Riešutai Alesto",
+      "kiekis": "200 g",
+      "kaina": "-25 %",
+      "nuo": "2026-12-06",
+      "iki": "2026-12-06",
+      "kortele": "Lidl Plus kuponas"
+    },
+    {
+      "tinklas": "Lidl",
+      "preke": "Lietuviškos bulvės",
+      "trumpai": "Bulvės 15 kg maišas",
+      "kiekis": "15 kg maišas",
+      "kaina": "0,19 €/kg",
+      "sena_kaina": "0,49 €/kg",
+      "vieneto_kaina": "2,85 € už maišą",
+      "nuo": "2026-12-05",
+      "iki": "2026-12-06",
+      "kortele": "Lidl Plus",
+      "pastaba": "Be Lidl Plus 0,29 €/kg"
+    },
+    {
+      "tinklas": "Lidl",
+      "preke": "Šviežias kukurūzinis viščiukas",
+      "trumpai": "Kukurūzinis viščiukas",
+      "kiekis": "1 kg",
+      "kaina": "3,39 €/kg",
+      "sena_kaina": "4,89 €/kg",
+      "nuo": "2026-12-05",
+      "iki": "2026-12-06",
+      "kortele": "Lidl Plus"
+    },
+    {
+      "tinklas": "Lidl",
+      "preke": "SOLEVITA 100 % apelsinų sultys",
+      "trumpai": "Apelsinų sultys Solevita 1 l",
+      "kiekis": "1 l",
+      "kaina": "1,19 €",
+      "sena_kaina": "1,69 €",
+      "nuo": "2026-12-05",
+      "iki": "2026-12-06",
+      "kortele": "Lidl Plus",
+      "pastaba": "Plius užstatas už butelį"
+    },
+    {
+      "tinklas": "Lidl",
+      "preke": "Atrinkti jogurtai",
+      "trumpai": "Jogurtai",
+      "kaina": "-30 %",
+      "nuo": "2026-12-05",
+      "iki": "2026-12-06",
+      "kortele": "Lidl Plus"
+    },
+    {
+      "tinklas": "Rimi",
+      "preke": "KREKENAVOS BAJORŲ mėsos gaminiai",
+      "trumpai": "Krekenavos Bajorų gaminiai",
+      "kiekis": "12 rūšių",
+      "kaina": "iki -50 %",
+      "nuo": "2026-12-04",
+      "iki": "2026-12-06",
+      "pastaba": "Negalioja Rimi Express"
+    },
+    {
+      "tinklas": "Rimi",
+      "preke": "Šaldyti patiekalai",
+      "trumpai": "Šaldyti patiekalai",
+      "kaina": "-40 %",
+      "nuo": "2026-12-04",
+      "iki": "2026-12-06",
+      "kortele": "Mano Rimi",
+      "pastaba": "Perkant 2 ir daugiau"
+    },
+    {
+      "tinklas": "Rimi",
+      "preke": "LEGO konstruktoriai",
+      "trumpai": "LEGO",
+      "kaina": "-40 %",
+      "nuo": "2026-12-04",
+      "iki": "2026-12-06",
+      "kortele": "Mano Rimi",
+      "pastaba": "Tik Rimi Hyper"
+    },
+    {
+      "tinklas": "Maxima",
+      "preke": "Persimonai",
+      "trumpai": "Persimonai",
+      "kiekis": "1 kg",
+      "kaina": "2,39 €/kg",
+      "sena_kaina": "3,49 €/kg",
+      "nuo": "2026-12-04",
+      "iki": "2026-12-06",
+      "kortele": "AČIŪ kortelė",
+      "pastaba": "IKI su kortele 2,49 €/kg"
+    },
+    {
+      "tinklas": "Maxima",
+      "preke": "PANEVĖŽIO cukrus PLIUS",
+      "trumpai": "Cukrus Panevėžio 2 kg",
+      "kiekis": "2 × 1 kg",
+      "kaina": "1,39 €",
+      "vieneto_kaina": "0,70 €/kg",
+      "nuo": "2026-12-04",
+      "iki": "2026-12-06",
+      "kortele": "AČIŪ kortelė",
+      "pastaba": "Maximos EXTRA LINE cukrus be akcijos 0,64 €/kg"
+    },
+    {
+      "tinklas": "Maxima",
+      "preke": "Tualetinis popierius, popieriniai rankšluosčiai, nosinaitės",
+      "trumpai": "Tualetinis popierius",
+      "kaina": "-40 %",
+      "nuo": "2026-12-04",
+      "iki": "2026-12-06",
+      "kortele": "AČIŪ kortelė",
+      "pastaba": "Perkant 2 ir daugiau"
+    },
+    {
+      "tinklas": "Maxima",
+      "preke": "SELGA gaminiai",
+      "trumpai": "Selga gaminiai",
+      "kaina": "-25 %",
+      "nuo": "2026-12-04",
+      "iki": "2026-12-06",
+      "kortele": "AČIŪ kortelė"
+    }
+  ]
+}
