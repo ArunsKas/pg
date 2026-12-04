@@ -329,8 +329,14 @@ nav.tabs a{font-size:11.5px}
 .list.empty #b-follow{display:flex;align-items:center;gap:8px;margin:12px auto 0}
 .list.empty #b-follow svg{width:18px;height:18px}
 
-/* Šiandienos data šalia logotipo: greitai matyti, kurios dienos akcijos galioja */
-.hdate{margin-right:auto;font-weight:700;font-size:13.5px;letter-spacing:.01em;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--w);border:2px solid var(--k);border-radius:6px;padding:2px 6px;line-height:1.2}
-.hdate:empty{display:none}
-@media (max-width:360px){header{gap:8px}.brand{font-size:14px;letter-spacing:.06em}.brand span{padding:4px 5px;margin-right:3px}.hdate{font-size:12.5px;padding:2px 4px}.social{gap:10px}}
+/* Kalendoriaus lapelis šalia logotipo: savaitės diena ir data; paspaudus – skydelis */
+.dday{margin-right:auto;display:inline-flex;flex-direction:column;align-items:stretch;width:42px;padding:0;border:2px solid var(--k);border-radius:8px;background:var(--w);color:var(--k);overflow:hidden;box-shadow:0 2px 0 var(--k);line-height:1}
+.dday i{display:block;background:var(--r);color:var(--w);font-style:normal;font-weight:800;font-size:10.5px;letter-spacing:.08em;padding:3px 0 2px;text-align:center}
+.dday b{display:block;font-weight:900;font-size:18px;padding:3px 0 4px;text-align:center;font-variant-numeric:tabular-nums}
+.dday[aria-expanded=true]{outline:3px solid var(--k);outline-offset:1px}
+.dpanel{margin-top:10px;background:var(--w);border:var(--bd);border-radius:12px;padding:10px 14px;display:grid;gap:2px;font-size:14.5px}
+.dpanel[hidden]{display:none}
+.dpanel b{font-size:16px;font-weight:800}
+.dpanel span{color:var(--k2)}
+@media (max-width:360px){header{gap:8px}.brand{font-size:14px;letter-spacing:.06em}.brand span{padding:4px 5px;margin-right:3px}.social{gap:10px}}
 @media (max-width:460px){header .soc.handle{font-size:0;gap:0}}

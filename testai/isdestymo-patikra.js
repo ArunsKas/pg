@@ -41,7 +41,7 @@ function puslapiai(slug) {
     ['/nauja/', null], ['/nauja/#s-' + slug, null], ['/nauja/#s-' + slug, 'list'], ['/nauja/#s-visos', 'list'],
     ['/nauja/#mano', null], ['/nauja/#megst', null], ['/nauja/#paslepta', null], ['/nauja/#s-' + slug, 'sheet'],
     ['/grupes/', null], ['/grupes/#g-mesa', null], ['/grupes/#g-pienas', null], ['/grupes/#megst', null], ['/grupes/#megst', 'daz'], ['/grupes/#s-visos', 'list'],
-    ['/bandymas/', null], ['/bandymas/#g-mesa', null], ['/bandymas/#megst', null], ['/bandymas/#megst', 'daz'], ['/bandymas/#s-' + slug, 'list'],
+    ['/bandymas/', null], ['/bandymas/', 'diena'], ['/bandymas/#g-mesa', null], ['/bandymas/#megst', null], ['/bandymas/#megst', 'daz'], ['/bandymas/#s-' + slug, 'list'],
     ['/bandymas/#mano', null], ['/bandymas/#perku', null], ['/bandymas/#perku', 'baigta'], ['/bandymas/#paslepta', null],
     ['/eiga/', null], ['/eiga/#s-' + slug, null], ['/eiga/#s-' + slug, 'list'],
     ['/eiga/#mano', null], ['/eiga/#perku', null], ['/eiga/#perku', 'baigta'], ['/eiga/#megst', null], ['/eiga/#paslepta', null],
@@ -60,6 +60,7 @@ async function patikrinti(browser, base, now, slug) {
       await p.goto(base + url); await p.waitForTimeout(250);
       if (mode === 'list' && await p.locator('.seg button[data-v=list]').count()) { await p.click('.seg button[data-v=list]'); await p.waitForTimeout(150); }
       if (mode === 'sheet') { await p.click('.seg button[data-v=list]'); await p.waitForSelector('.row'); await p.locator('.row [data-a=fav]').first().click(); await p.waitForSelector('#sheet .opt'); }
+      if (mode === 'diena') { await p.click('#dday'); await p.waitForTimeout(80); }
       if (mode === 'daz' && await p.locator('#daz-edit').count()) { await p.click('#daz-edit'); await p.waitForTimeout(100); }
       if (mode === 'baigta') {
         for (let k = 0; k < 30; k++) { const r = await p.$('.buy:not(.in)'); if (!r) break; await r.click(); await p.waitForTimeout(40); }
