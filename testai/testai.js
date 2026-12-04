@@ -319,6 +319,27 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     await p.context().close();
   });
 
+  await test('Stumiant eilutę į šoną jos aukštis nesikeičia (/nauja/ ir /eiga/)', async () => {
+    const p = await newPage();
+    await p.goto(base + '/nauja/#s-visos'); await p.waitForSelector('.seg');
+    await p.click('.seg button[data-v=list]'); await p.waitForSelector('.row');
+    await p.evaluate(() => [...document.querySelectorAll('.row')].filter((r, i) => i % 2).slice(0, 5).forEach(r => r.querySelector('[data-a=toggle]').click()));
+    const hs = () => p.evaluate(() => [...document.querySelectorAll('.row, .buy')].map(r => Math.round(r.getBoundingClientRect().height)).join(','));
+    for (const [url, sel] of [['/nauja/#s-' + slug, '.row .in'], ['/nauja/#mano', '.row .in'], ['/eiga/#mano', '.row .in'], ['/eiga/#perku', '.buy']]) {
+      await p.goto(base + url); await p.waitForTimeout(250);
+      if (url.includes('#s-') && await p.locator('.seg button[data-v=list]').count()) { await p.click('.seg button[data-v=list]'); await p.waitForSelector('.row'); }
+      for (const dx of [40, -40, 40, 30, -30]) { // kelis kartus iš eilės: antras bandymas anksčiau keisdavo aukštį
+        const before = await hs();
+        const during = await swipe(p, p.cdp, sel + ' >> nth=0', dx, hs);
+        const after = await hs();
+        expect(during === before, `${url}: stumiant aukščiai pasikeitė (${before} → ${during})`);
+        expect(after === before, `${url}: grįžus aukščiai pasikeitė (${before} → ${after})`);
+      }
+    }
+    expect(!p.errors.length, p.errors.join('; '));
+    await p.context().close();
+  });
+
   await test(`Telefono ekrane niekas neišlenda ir neužlipa (${PLOCIAI.join(', ')} px; /, /nauja/, /eiga/)`, async () => {
     const bedos = await patikrinti(browser, base, now, slug);
     if (bedos.length) console.log('      ' + bedos.join('\n      '));

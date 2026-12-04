@@ -229,13 +229,13 @@ function toast(m, canUndo) {
 
 // ---------- Braukimas ----------
 // el juda pirštu; į dešinę > riba = onRight, į kairę = onLeft. Nuo ekrano krašto nepradedama (telefono „atgal“ gestas).
-function swipe(el, {onLeft, onRight, onMove, tilt}) {
+function swipe(el, {onLeft, onRight, onMove, onStart, onEnd, tilt}) {
   let x0, y0, dx = 0, t0, active = false, locked = false, id = null;
   el.addEventListener('pointerdown', e => {
     if (e.button > 0 || e.target.closest('button,input,a')) return;
     if (e.clientX < 24 || e.clientX > innerWidth - 24) return;
     x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); dx = 0; active = true; locked = false; id = e.pointerId;
-    el.classList.remove('back', 'fly');
+    el.classList.remove('sw-back', 'sw-fly');
   });
   el.addEventListener('pointermove', e => {
     if (!active || e.pointerId !== id) return;
@@ -243,7 +243,7 @@ function swipe(el, {onLeft, onRight, onMove, tilt}) {
     if (!locked) {
       if (Math.abs(ddy) > 10 && Math.abs(ddy) > Math.abs(ddx)) { active = false; return; }
       if (Math.abs(ddx) < 10) return;
-      locked = true; try { el.setPointerCapture(id); } catch (_) {}
+      locked = true; onStart && onStart(); try { el.setPointerCapture(id); } catch (_) {}
     }
     dx = ddx;
     el.style.transform = `translateX(${dx}px)` + (tilt ? ` rotate(${dx / 18}deg)` : '');
@@ -256,11 +256,11 @@ function swipe(el, {onLeft, onRight, onMove, tilt}) {
     const w = el.offsetWidth, v = Math.abs(dx) / Math.max(1, Date.now() - t0);
     if (Math.abs(dx) > w * 0.3 || (Math.abs(dx) > 50 && v > 0.6)) {
       const dir = dx > 0 ? 1 : -1;
-      el.classList.add('fly');
+      el.classList.add('sw-fly');
       el.style.transform = `translateX(${dir * w * 1.4}px)` + (tilt ? ` rotate(${dir * 20}deg)` : '');
       setTimeout(() => (dir > 0 ? onRight : onLeft)(), 220);
     } else {
-      el.classList.add('back'); el.style.transform = ''; onMove && onMove(0);
+      el.classList.add('sw-back'); el.style.transform = ''; onMove && onMove(0); onEnd && onEnd();
     }
   };
   el.addEventListener('pointerup', end);
@@ -425,7 +425,7 @@ function setView(slug) {
       const go = t => { act(t, p, true); setView(slug); };
       swipe(c, {tilt: true, onRight: () => go('add'), onLeft: () => go('hide'),
         onMove: f => { sa.style.opacity = Math.max(0, Math.min(1, f * 3)); sh.style.opacity = Math.max(0, Math.min(1, -f * 3)); }});
-      const fly = (dir, t) => { c.classList.add('fly'); c.style.transform = `translateX(${dir * c.offsetWidth * 1.4}px) rotate(${dir * 20}deg)`; setTimeout(() => go(t), 220); };
+      const fly = (dir, t) => { c.classList.add('sw-fly'); c.style.transform = `translateX(${dir * c.offsetWidth * 1.4}px) rotate(${dir * 20}deg)`; setTimeout(() => go(t), 220); };
       $('#b-yes').onclick = () => fly(1, 'add');
       $('#b-no').onclick = () => fly(-1, 'hide');
       $('#b-undo').onclick = undo;
@@ -470,8 +470,12 @@ function bindRows(get, h, pool, root) {
         if (ur) ur.style.visibility = f > 0 ? 'visible' : 'hidden';
         if (ul) ul.style.visibility = f < 0 ? 'visible' : 'hidden';
       },
+      // eilutės aukštis užfiksuojamas, kol ją stumi: niekas nešokinėja
+      onStart: () => { r.style.height = r.offsetHeight + 'px'; },
+      onEnd: () => { r.style.height = ''; },
       onRight: () => { h.right && h.right(p); h.redraw(); },
-      onLeft: () => { h.left && h.left(p); h.redraw(); },
+      // nubraukta eilutė sklandžiai susitraukia, o ne dingsta staigiai
+      onLeft: () => { r.classList.add('gone-out'); r.style.height = '0px'; setTimeout(() => { h.left && h.left(p); h.redraw(); }, 180); },
     });
     r.querySelectorAll('[data-a]').forEach(b => b.onclick = e => {
       e.stopPropagation();
