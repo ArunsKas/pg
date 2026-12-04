@@ -973,6 +973,7 @@ function route() {
 }
 
 // ---------- Paleidimas ----------
+{ const hd = $('#hdate'); if (hd) { hd.textContent = today; hd.dateTime = today; } }
 $('#toast button').onclick = () => { if (last && last.own) S.own = JSON.parse(last.own); undo(); };
 const q = new URLSearchParams(location.search).get('s');
 if (q && !location.hash) history.replaceState(null, '', location.pathname + '#s-' + q);

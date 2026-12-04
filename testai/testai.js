@@ -446,6 +446,9 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     const p = await newPage();
     await p.goto(base + '/bandymas/'); await p.waitForSelector('.gchips');
     expect(await p.locator('nav.steps').count() === 1, 'nėra žingsnių');
+    expect(await p.textContent('#hdate') === day, 'viršuje ne šiandienos data');
+    const [bb, db] = [await p.locator('header .brand').boundingBox(), await p.locator('#hdate').boundingBox()];
+    expect(Math.abs((bb.y + bb.height / 2) - (db.y + db.height / 2)) < 6 && db.x > bb.x + bb.width, 'data ne toje pačioje eilutėje šalia logotipo');
     for (const t of ['akcijos', 'megst', 'mano', 'perku']) expect(await p.locator(`nav.tabs a[data-t=${t}]`).count() === 1, 'nėra skirtuko ' + t);
     await p.goto(base + '/bandymas/#megst'); await p.waitForSelector('.dchip');
     expect(await p.locator('nav.steps a.on').textContent().then(t => t.includes('Ieškau')), 'Mėgstamos ne 1 žingsnyje');

@@ -328,3 +328,9 @@ nav.tabs a{font-size:11.5px}
 .rule span svg{width:17px;height:17px;color:var(--r);flex:none}
 .list.empty #b-follow{display:flex;align-items:center;gap:8px;margin:12px auto 0}
 .list.empty #b-follow svg{width:18px;height:18px}
+
+/* Šiandienos data šalia logotipo: greitai matyti, kurios dienos akcijos galioja */
+.hdate{margin-right:auto;font-weight:700;font-size:13.5px;letter-spacing:.01em;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--w);border:2px solid var(--k);border-radius:6px;padding:2px 6px;line-height:1.2}
+.hdate:empty{display:none}
+@media (max-width:360px){header{gap:8px}.brand{font-size:14px;letter-spacing:.06em}.brand span{padding:4px 5px;margin-right:3px}.hdate{font-size:12.5px;padding:2px 4px}.social{gap:10px}}
+@media (max-width:460px){header .soc.handle{font-size:0;gap:0}}
