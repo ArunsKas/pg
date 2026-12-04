@@ -342,7 +342,13 @@ function bindRows(get, h, pool, root) {
     const p = pool.find(q => q.id === r.dataset.id); if (!p) return;
     const inner = r.querySelector('.in');
     if (h.right || h.left) swipe(inner, {
-      onMove: f => { r.classList.toggle('dr', f > 0); r.classList.toggle('dl', f < 0); },
+      onMove: f => {
+        r.classList.toggle('dr', f > 0); r.classList.toggle('dl', f < 0);
+        // spalva nustatoma ir tiesiogiai, kad veiktų net su sena (talpykloje likusia) stilių versija
+        const ur = r.querySelector('.under.r'), ul = r.querySelector('.under.l');
+        if (ur) ur.style.visibility = f > 0 ? 'visible' : 'hidden';
+        if (ul) ul.style.visibility = f < 0 ? 'visible' : 'hidden';
+      },
       onRight: () => { h.right && h.right(p); h.redraw(); },
       onLeft: () => { h.left && h.left(p); h.redraw(); },
     });
