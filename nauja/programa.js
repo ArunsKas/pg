@@ -1,8 +1,9 @@
-// Prekių gidas v2: braukiami akcijų rinkiniai, asmeninis sąrašas ir paslėptos prekės.
+// Prekių gidas v2: braukiami akcijų sąrašai, paieška „Kur pigiausia?“, asmeninis sąrašas, paslėptos prekės ir sąrašo siuntimas nuoroda.
 // Duomenys tie patys: duomenys/sarasai.json + duomenys/<sąrašas>.json (žr. README.md).
 // Viskas, ką lankytojas pasirenka, saugoma tik jo naršyklėje (localStorage 'pg2').
-// Adresai: #            – rinkiniai
-//          #s-<sąrašas> – vienas rinkinys (senas ?s=<sąrašas> irgi veikia)
+// Adresai: #            – pradžia: paieška, baigiasi šiandien/rytoj, atrinkti sąrašai
+//          #s-<sąrašas> – vienas atrinktas sąrašas (senas ?s=<sąrašas> irgi veikia)
+//          #l-<kodas>   – kieno nors atsiųstas pirkinių sąrašas
 //          #mano        – mano sąrašas
 //          #paslepta    – paslėptos prekės
 {
@@ -56,6 +57,19 @@ function rangeText(a, b) {
   if (b === today) return 'galioja tik šiandien';
   return 'galioja iki ' + (near(b) ? WD_GEN[wd(b)] : md(b));
 }
+// Kaina už vienetą palyginimui: iš vieneto_kaina, iš kainos „0,29 €/kg“ arba apskaičiuota iš kiekio („300 g“, „2 × 400 g“)
+const UNIT = {kg: 'kg', g: 'kg', l: 'l', ml: 'l', vnt: 'vnt.'};
+function unitPrice(p) {
+  const per = s => { const m = /(\d+(?:,\d+)?)\s*€\s*\/\s*([a-ząčęėįšųūž]+)\.?$/i.exec(String(s || '').trim()); return m ? {v: parseFloat(m[1].replace(',', '.')), u: UNIT[m[2].toLowerCase()] || m[2].toLowerCase() + '.'} : null; };
+  const a = per(p.vieneto_kaina) || per(p.kaina); if (a) return a;
+  const k = num(p.kaina), m = /^(?:(\d+)\s*[×x]\s*)?(\d+(?:,\d+)?)\s*(kg|g|l|ml|vnt)\.?$/i.exec(String(p.kiekis || '').trim());
+  if (!k || !m) return null;
+  let q = (+m[1] || 1) * parseFloat(m[2].replace(',', '.')); const u = m[3].toLowerCase();
+  if (u === 'g' || u === 'ml') q /= 1000;
+  return q ? {v: k / q, u: UNIT[u]} : null;
+}
+const eur = v => v.toFixed(2).replace('.', ',') + ' €';
+const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const offPct = p => { const a = num(p.kaina), b = num(p.sena_kaina); return a && b && b > a ? Math.round((1 - a / b) * 100) : 0; };
 function tagsHtml(p) {
   const w = when(p);
@@ -185,7 +199,7 @@ const seen = g => g.items.filter(p => inList(p.id) || S.hid[p.id]).length;
 function home() {
   setTab('akcijos');
   const d = dt(today);
-  const all = SETS.length > 1 ? {slug: 'visos', d: {antraste: 'Visos akcijos vienoje vietoje', aprasas: 'Visų rinkinių prekės iš eilės, be pasikartojimų.'}, items: ALL, all: 1} : null;
+  const all = SETS.length > 1 ? {slug: 'visos', d: {antraste: 'Visos akcijos vienoje vietoje', aprasas: 'Visų sąrašų prekės vienoje vietoje, be pasikartojimų.'}, items: ALL, all: 1} : null;
   const card = g => {
     const s = seen(g), n = g.items.length;
     return `<a class="set${g.all ? ' all' : ''}" href="#s-${esc(g.slug)}">
@@ -195,10 +209,62 @@ function home() {
       <span class="bar"${s ? '' : ' hidden'}><i style="width:${Math.round(s / n * 100)}%"></i></span></div></a>`;
   };
   view.innerHTML = `<div class="date">${WD_NOM[d.getUTCDay()]}, ${MON[d.getUTCMonth()]} ${d.getUTCDate()} d.</div>
-    <h1>Akcijų rinkiniai</h1>
-    <p class="intro">Atsidaryk rinkinį ir braukyk: į dešinę – į savo sąrašą, į kairę – nedomina. Sąrašas lieka tavo telefone.</p>
+    <h1>Kur pigiausia?</h1>
+    <form class="search" id="search" role="search"><input id="q" type="search" placeholder="Įrašyk prekę, pvz. sviestas" autocomplete="off" enterkeyhint="search" aria-label="Prekės paieška" value="${esc(home.q || '')}"></form>
+    <div id="res"></div>
+    <div id="soon"></div>
+    <h2 class="h2">Atrinktos akcijos</h2>
+    <p class="intro">Atsidaryk sąrašą ir braukyk prekes: į dešinę – pirksiu, į kairę – nereikia. Tavo sąrašas lieka šiame telefone.</p>
     <div class="sets">${SETS.length ? [all, ...SETS].filter(Boolean).map(card).join('') : '<div class="list empty">Naujas akcijas įkelsime netrukus.</div>'}</div>
-    <footer>Kainos iš tinklų leidinių, parduotuvėje gali šiek tiek skirtis. Naujausi rinkiniai pirmiausia pasirodo <a href="https://www.instagram.com/prekiugidas/">Instagram</a> ir <a href="https://www.facebook.com/profile.php?id=61596909817906">Facebook</a>.</footer>`;
+    <footer>Kainos iš tinklų leidinių, parduotuvėje gali šiek tiek skirtis. Naujausias akcijas pirmiausia rodome <a class="soc" href="https://www.instagram.com/prekiugidas/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor" stroke="none"/></svg>Instagram</a> ir <a class="soc" href="https://www.facebook.com/profile.php?id=61596909817906"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M13.3 22.4v-7.9h2.6l.4-3h-3V9.6c0-.9.3-1.5 1.5-1.5h1.6V5.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.6v3h2.6v7.9z" fill="#FFD23F"/></svg>Facebook</a>.</footer>`;
+  const q = $('#q');
+  q.oninput = () => { home.q = q.value; homeRes(); };
+  $('#search').onsubmit = e => { e.preventDefault(); q.blur(); };
+  homeRes(); homeSoon();
+}
+// Akcijos, kurios baigiasi šiandien ir rytoj
+function homeSoon() {
+  const box = $('#soon'); if (!box) return;
+  if (home.q) { box.innerHTML = ''; return; }
+  const live = ALL.filter(p => p.nuo <= today && !S.hid[p.id]);
+  const part = (day, title) => {
+    const list = live.filter(p => p.iki === day).sort((a, b) => a.tinklas.localeCompare(b.tinklas, 'lt'));
+    if (!list.length) return '';
+    const open = homeSoon.open === day, show = open ? list : list.slice(0, 3);
+    return `<h2 class="h2">${title} <small>${list.length}</small></h2><div class="list">${show.map(p => rowHtml(p, 'set')).join('')}</div>
+      ${list.length > show.length ? `<button class="more" data-open="${day}">Rodyti visas (${list.length})</button>` : ''}`;
+  };
+  box.innerHTML = part(today, 'Baigiasi šiandien') + part(tomorrow, 'Baigiasi rytoj');
+  box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { homeSoon.open = b.dataset.open; homeSoon(); });
+  bindRows(null, {right: p => act('add', p), left: p => act('hide', p), redraw: homeSoon}, ALL, box);
+}
+// Paieška tarp atrinktų akcijų: tos pačios rūšies prekės rikiuojamos pagal kainą už kg, l ar vnt.
+function homeRes() {
+  const box = $('#res'); if (!box) return;
+  const words = fold(home.q).split(/[^a-z0-9]+/).filter(w => w.length > 1).map(w => w.length > 5 ? w.slice(0, w.length - 2) : w);
+  homeSoon();
+  if (!words.length) { box.innerHTML = '<p class="small" style="margin-top:8px">Parodysime, kuriame tinkle šią savaitę pigiausia pagal kainą už kilogramą, litrą ar vienetą.</p>'; return; }
+  const seenKey = new Map();
+  for (const p of ALL) {
+    const t = fold(p.preke + ' ' + (p.trumpai || ''));
+    if (!words.every(w => t.includes(w))) continue;
+    const k = p.tinklas + '|' + norm(p.preke) + '|' + p.kaina, o = seenKey.get(k);
+    if (!o || (o.nuo > today && p.nuo <= today)) seenKey.set(k, p);
+  }
+  const found = [...seenKey.values()];
+  if (!found.length) { box.innerHTML = `<div class="list empty"><b>Neradome</b>Šios savaitės atrinktose akcijose „${esc(home.q.trim())}“ nėra. Pabandyk parašyti trumpiau.</div>`; return; }
+  const by = {}, other = [];
+  for (const p of found) { const u = unitPrice(p); u ? (by[u.u] = by[u.u] || []).push({p, u}) : other.push(p); }
+  const name = {kg: 'kilogramą', l: 'litrą', 'vnt.': 'vienetą'};
+  let html = '';
+  for (const u of Object.keys(by).sort((a, b) => by[b].length - by[a].length)) {
+    const list = by[u].sort((a, b) => a.u.v - b.u.v);
+    html += `<div class="grp">Kaina už ${name[u] || '1 ' + esc(u)}</div>` +
+      list.map((x, i) => rowHtml(x.p, 'set', {unit: eur(x.u.v) + '/' + x.u.u, best: i === 0 && list.length > 1})).join('');
+  }
+  if (other.length) html += `<div class="grp">Kitos akcijos (nuolaida procentais)</div>` + other.map(p => rowHtml(p, 'set')).join('');
+  box.innerHTML = `<p class="small" style="margin-top:8px">Radome ${found.length} ${plural(found.length, 'akciją', 'akcijas', 'akcijų')}. Ieškome tarp mūsų atrinktų šios savaitės akcijų.</p><div class="list">${html}</div>`;
+  bindRows(null, {right: p => act('add', p), left: p => act('hide', p), redraw: homeRes}, ALL, box);
 }
 
 function setView(slug) {
@@ -207,7 +273,7 @@ function setView(slug) {
     : SETS.find(g => g.slug === slug);
   if (!g) { location.hash = ''; return; }
   document.title = 'Prekių gidas · ' + g.d.antraste;
-  const head = `<a class="back" href="#">← Visi rinkiniai</a>
+  const head = `<a class="back" href="#">← Visos akcijos</a>
     <h1>${esc(g.d.antraste)}</h1>
     <div class="seg" role="group" aria-label="Rodymas"><button data-v="deck" aria-pressed="${S.view === 'deck'}">Kortelės</button><button data-v="list" aria-pressed="${S.view === 'list'}">Sąrašas</button></div>`;
   const total = g.items.length;
@@ -217,8 +283,8 @@ function setView(slug) {
     if (!queue.length) {
       const inSet = g.items.filter(p => inList(p.id)).length;
       view.innerHTML = head + `<div class="done-box"><b>Viskas peržiūrėta</b>
-        <p>Iš šio rinkinio sąraše ${inSet} ${plural(inSet, 'prekė', 'prekės', 'prekių')}.</p>
-        <a class="btn main" href="#mano">Atidaryti mano sąrašą</a><a class="btn" href="#">Kiti rinkiniai</a></div>
+        <p>Iš šio sąrašo tavo pirkiniuose ${inSet} ${plural(inSet, 'prekė', 'prekės', 'prekių')}.</p>
+        <a class="btn main" href="#mano">Atidaryti mano sąrašą</a><a class="btn" href="#">Kitos akcijos</a></div>
         <button class="act undo more" id="undo-last" ${last ? '' : 'hidden'}>Atšaukti paskutinį</button>` + foot;
     } else {
       const p = queue[0], off = offPct(p), nr = total - queue.length + 1;
@@ -236,7 +302,7 @@ function setView(slug) {
         <div class="acts"><button class="act no" id="b-no" aria-label="Nedomina">${ICON.x}Nedomina</button>
           <button class="act undo" id="b-undo" aria-label="Atšaukti" ${last ? '' : 'disabled'}>${ICON.undo}</button>
           <button class="act yes" id="b-yes" aria-label="Į sąrašą">${ICON.plus}Į sąrašą</button></div>
-        <p class="hint">Braukite kortelę į dešinę arba į kairę</p>` + foot;
+        <p class="hint">Braukyk kortelę: į dešinę – pirksiu, į kairę – nereikia</p>` + foot;
       const c = $('#card'), sa = c.querySelector('.stamp.add'), sh = c.querySelector('.stamp.hide');
       const go = t => { act(t, p, true); setView(slug); };
       swipe(c, {tilt: true, onRight: () => go('add'), onLeft: () => go('hide'),
@@ -249,7 +315,7 @@ function setView(slug) {
   } else {
     const shown = g.items.filter(p => !S.hid[p.id]);
     const hidN = total - shown.length;
-    view.innerHTML = head + `<div class="list">${shown.map(p => rowHtml(p, 'set')).join('') || '<div class="empty">Visas šio rinkinio prekes paslėpei.</div>'}</div>
+    view.innerHTML = head + `<div class="list">${shown.map(p => rowHtml(p, 'set')).join('') || '<div class="empty">Visas šio sąrašo prekes paslėpei.</div>'}</div>
       ${hidN ? `<a class="more" href="#paslepta">Paslėpta ${hidN} ${plural(hidN, 'prekė', 'prekės', 'prekių')} · rodyti</a>` : ''}` + foot;
     bindRows(p => S.hid[p.id] ? null : p, {
       right: p => act('add', p), left: p => act('hide', p), redraw: () => setView(slug)}, g.items);
@@ -264,15 +330,15 @@ function rowHtml(p, mode, extra) {
     : mode === 'mano' ? `<button class="cb" data-a="done" aria-label="Nupirkta">${ICON.check}</button>` : '';
   const right = mode === 'hid' ? '<button class="btn" data-a="unhide">Grąžinti</button>'
     : mode === 'mano' ? `<button class="ib x" data-a="del" aria-label="Išimti">${ICON.x}</button>` : '';
-  const under = mode === 'hid' ? '' : `<div class="under r">${mode === 'set' ? 'Į SĄRAŠĄ' : 'NUPIRKTA'}</div><div class="under l">${mode === 'set' ? 'NEDOMINA' : 'IŠIMTI'}</div>`;
+  const under = mode === 'hid' || mode === 'view' ? '' : `<div class="under r">${mode === 'set' ? 'Į SĄRAŠĄ' : 'NUPIRKTA'}</div><div class="under l">${mode === 'set' ? 'NEDOMINA' : 'IŠIMTI'}</div>`;
   const body = p.own ? `<div class="mid"><div class="nm">${esc(p.txt)}</div></div>`
-    : `<div class="mid"><div class="top" style="display:flex;gap:10px"><div class="nm" style="flex:1">${esc(p.preke)}${p.kiekis ? ` <i>${esc(p.kiekis)}</i>` : ''}</div>
-      <div class="pr"><b>${esc(p.kaina)}</b>${p.sena_kaina ? `<s>${esc(p.sena_kaina)}</s>` : ''}</div></div>
-      <div class="tags">${mode === 'mano' ? '' : `<span class="ch" style="padding:2px 8px 2px 4px">${dotHtml(p.tinklas)}${esc(p.tinklas)}</span>`}${tagsHtml(p)}</div></div>`;
+    : `<div class="mid"><div class="top" style="display:flex;gap:10px"><div class="nm" style="flex:1">${esc(p.preke)}${p.kiekis && !fold(p.preke).includes(fold(p.kiekis)) ? ` <i>${esc(p.kiekis)}</i>` : ''}</div>
+      <div class="pr"><b>${esc(p.kaina)}</b>${p.sena_kaina ? `<s>${esc(p.sena_kaina)}</s>` : ''}${x.unit ? `<span>${esc(x.unit)}</span>` : ''}</div></div>
+      <div class="tags">${x.best ? '<span class="best">Pigiausia</span>' : ''}${mode === 'mano' || mode === 'view' ? '' : `<span class="ch" style="padding:2px 8px 2px 4px">${dotHtml(p.tinklas)}${esc(p.tinklas)}</span>`}${tagsHtml(p)}</div></div>`;
   return `<div class="row${on && mode === 'set' ? ' on' : ''}${x.done ? ' bought' : ''}${!p.own && p.iki < today ? ' gone' : ''}" data-id="${esc(p.id)}">${under}<div class="in">${left}${body}${right}</div></div>`;
 }
-function bindRows(get, h, pool) {
-  view.querySelectorAll('.row').forEach(r => {
+function bindRows(get, h, pool, root) {
+  (root || view).querySelectorAll('.row').forEach(r => {
     const p = pool.find(q => q.id === r.dataset.id); if (!p) return;
     const inner = r.querySelector('.in');
     if (h.right || h.left) swipe(inner, {
@@ -306,8 +372,10 @@ function mano() {
   view.innerHTML = `<h1 style="margin-top:22px">Mano sąrašas</h1>
     <p class="intro">${total ? `${total} ${plural(total, 'prekė', 'prekės', 'prekių')}${bought ? `, nupirkta ${bought}` : ''}. Parduotuvėje pažymėk, ką jau įsidėjai į krepšelį.` : 'Kol kas tuščia.'}</p>
     <form class="add" id="add"><input id="own-txt" placeholder="Pridėk savo, pvz. duona" maxlength="80" autocomplete="off" aria-label="Savas įrašas"><button class="btn main">Pridėti</button></form>
-    <div class="list">${html || `<div class="empty"><b>Sąrašas tuščias</b>Atsidaryk <a href="#">akcijų rinkinį</a> ir braukyk prekes į dešinę. Arba įrašyk savo prekę viršuje.</div>`}</div>
-    ${total ? `<div class="share"><button class="btn main" id="b-share">Išsaugoti telefone</button><button class="btn" id="b-copy">Kopijuoti</button></div>` : ''}
+    <div class="list">${html || `<div class="empty"><b>Sąrašas tuščias</b>Atsidaryk <a href="#">akcijas</a> ir braukyk prekes į dešinę. Arba įrašyk savo prekę viršuje.</div>`}</div>
+    ${total ? `<button class="btn main wide" id="b-link">Siųsti sąrašą kitam</button>
+    <p class="small" style="margin-top:8px">Nusiųsk nuorodą per Messenger ar Viber. Atsidarius ją kitame telefone, matysis tos pačios prekės.</p>
+    <div class="share"><button class="btn" id="b-share" style="flex:1">Išsaugoti telefone</button><button class="btn" id="b-copy">Kopijuoti</button></div>` : ''}
     ${bought ? '<button class="more" id="b-clear">Išimti nupirktas</button>' : ''}
     <p class="small">Sąrašas saugomas tik šiame telefone ir šioje naršyklėje. Kad nedingtų, įsidėk prekiugidas.lt į telefono pradžios ekraną (naršyklės meniu → „Pridėti prie pradžios ekrano“).</p>`;
   const find = id => S.list.find(x => x.id === id) || S.own.find(x => x.id === id);
@@ -324,6 +392,16 @@ function mano() {
     const t = $('#own-txt').value.trim(); if (!t) return;
     S.own.push({id: 'own-' + Date.now(), txt: t, done: false}); save(); mano();
     $('#own-txt').focus();
+  };
+  if ($('#b-link')) $('#b-link').onclick = async () => {
+    const url = location.href.split('#')[0].split('?')[0] + '#l-' + packList();
+    const n = S.list.filter(x => !x.done).length + S.own.filter(x => !x.done).length;
+    const text = `Mano pirkinių sąrašas (${n} ${plural(n, 'prekė', 'prekės', 'prekių')}):`;
+    if (navigator.share) {
+      try { await navigator.share({title: 'Pirkinių sąrašas', text, url}); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    copy(text + ' ' + url, 'Nuoroda nukopijuota. Įklijuok ją į žinutę.');
   };
   if ($('#b-share')) {
     $('#b-share').onclick = async () => {
@@ -363,13 +441,58 @@ async function copy(t, msg) {
   toast(msg);
 }
 
+// ---------- Sąrašas nuoroda ----------
+// Nuorodoje telpa nenupirktos prekės: [tinklas, pavadinimas, kaina, nuo, iki, kortelė, kiekis] ir savi įrašai
+function packList() {
+  const i = S.list.filter(x => !x.done).map(x => { const p = x.p; return [p.tinklas, p.trumpai || p.preke, p.kaina, p.nuo, p.iki, p.kortele || '', p.kiekis || '']; });
+  const o = S.own.filter(x => !x.done).map(x => x.txt);
+  const bytes = new TextEncoder().encode(JSON.stringify({i, o}));
+  let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unpackList(code) {
+  const bin = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
+  const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+  const items = (d.i || []).filter(a => Array.isArray(a) && a.length >= 5).slice(0, 200).map(a => {
+    const p = {tinklas: String(a[0]), preke: String(a[1]), trumpai: String(a[1]), kaina: String(a[2]), nuo: String(a[3]), iki: String(a[4])};
+    if (a[5]) p.kortele = String(a[5]); if (a[6]) p.kiekis = String(a[6]);
+    return {...p, id: norm(p.tinklas + '-' + p.preke + '-' + p.nuo)};
+  });
+  return {items, own: (d.o || []).map(String).slice(0, 200)};
+}
+function received(code) {
+  setTab('mano');
+  let L;
+  try { L = unpackList(code); } catch (e) { view.innerHTML = '<div class="list empty" style="margin-top:22px"><b>Nuoroda neveikia</b>Gal ji nukopijuota ne visa? Paprašyk atsiųsti dar kartą.</div>'; return; }
+  document.title = 'Prekių gidas · Atsiųstas sąrašas';
+  const items = L.items.filter(p => p.iki >= today).sort((a, b) => a.tinklas.localeCompare(b.tinklas, 'lt'));
+  const gone = L.items.length - items.length;
+  let html = '', ch = '';
+  for (const p of items) {
+    if (p.tinklas !== ch) { ch = p.tinklas; html += `<div class="grp">${dotHtml(ch)}${esc(ch)}</div>`; }
+    html += rowHtml(p, 'view');
+  }
+  if (L.own.length) html += '<div class="grp">📝 Kita</div>' + L.own.map(t => rowHtml({own: 1, txt: t, id: 'x'}, 'view')).join('');
+  const n = items.length + L.own.length;
+  view.innerHTML = `<h1 style="margin-top:22px">Tau atsiųstas pirkinių sąrašas</h1>
+    <p class="intro">${n} ${plural(n, 'prekė', 'prekės', 'prekių')}.${gone ? ` ${gone} ${plural(gone, 'akcija jau baigėsi', 'akcijos jau baigėsi', 'akcijų jau baigėsi')}, jų nerodome.` : ''}</p>
+    <div class="list">${html || '<div class="empty">Visos šio sąrašo akcijos jau baigėsi.</div>'}</div>
+    ${n ? '<button class="btn main wide" id="b-take">Įsidėti į mano sąrašą</button>' : ''}
+    <a class="more" href="#">Ne, ačiū</a>`;
+  if ($('#b-take')) $('#b-take').onclick = () => {
+    for (const p of items) if (!inList(p.id)) { delete S.hid[p.id]; S.list.push({id: p.id, p: snap(p), t: Date.now()}); }
+    for (const t of L.own) if (!S.own.some(o => o.txt.toLowerCase() === t.toLowerCase())) S.own.push({id: 'own-' + Date.now() + Math.random().toString(36).slice(2, 6), txt: t, done: false});
+    save(); location.hash = 'mano'; toast('Prekės įdėtos į tavo sąrašą');
+  };
+}
+
 function paslepta() {
   setTab('paslepta');
   document.title = 'Prekių gidas · Paslėptos';
   const items = Object.entries(S.hid).map(([id, h]) => ({...h.p, id, t: h.t})).sort((a, b) => b.t - a.t);
   view.innerHTML = `<h1 style="margin-top:22px">Paslėptos prekės</h1>
     <p class="intro">Čia prekės, kurias nubraukei į kairę. Pasibaigus akcijai jos dingsta pačios.</p>
-    <div class="list">${items.map(p => rowHtml(p, 'hid')).join('') || '<div class="empty"><b>Nieko nepaslėpta</b>Rinkinyje braukite prekę į kairę, jei jos nereikia.</div>'}</div>
+    <div class="list">${items.map(p => rowHtml(p, 'hid')).join('') || '<div class="empty"><b>Nieko nepaslėpta</b>Jei prekės nereikia, nubraukyk ją į kairę.</div>'}</div>
     ${items.length > 1 ? '<button class="more" id="b-all">Grąžinti visas</button>' : ''}`;
   bindRows(null, {redraw: paslepta}, items);
   if ($('#b-all')) $('#b-all').onclick = () => { last = {list: JSON.stringify(S.list), hid: JSON.stringify(S.hid)}; S.hid = {}; save(); paslepta(); toast('Visos grąžintos', true); };
@@ -379,9 +502,10 @@ function route() {
   const h = location.hash.slice(1);
   scrollTo(0, 0);
   if (h.startsWith('s-')) setView(h.slice(2));
+  else if (h.startsWith('l-')) received(h.slice(2));
   else if (h === 'mano') mano();
   else if (h === 'paslepta') paslepta();
-  else { document.title = 'Prekių gidas · Akcijų rinkiniai'; home(); }
+  else { document.title = 'Prekių gidas · Kur pigiausia?'; home(); }
 }
 
 // ---------- Paleidimas ----------
