@@ -367,8 +367,7 @@ main>h1:first-child,main>.back:first-child{margin-top:20px}
 
 /* Apačia: tas pats logotipas, vienas sakinys, nuorodos ir pastaba apie kainas */
 footer.site{margin-top:40px;padding-top:20px;border-top:2px solid rgba(20,20,20,.16);font-size:14px;font-weight:500;color:var(--k2);line-height:1.5}
-footer.site .brand{font-size:13px}
-footer.site p{margin-top:10px}
+footer.site p{margin-top:0}
 footer.site .follow{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px}
 footer.site .soc{color:var(--k);font-weight:700;gap:7px;text-decoration:none;padding:6px 0}
 footer.site .soc svg{width:19px;height:19px}

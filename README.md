@@ -134,4 +134,4 @@ Bandomoji versija adresu prekiugidas.lt/grupes/ (/nauja/ nekeičiama). Prekėms 
 
 ## /bandymas/ viršus ir apačia
 
-Viršus (balta juosta) yra `bandymas/index.html`: logotipas, po juo šiandienos data, apačioje trys žingsniai (Ieškau, Planuoju, Perku). `programa.js` tik pažymi, kuris žingsnis aktyvus (`steps(n)`). Apačia (`footer.site`) taip pat yra `index.html` ir rodoma visuose puslapiuose: logotipas, vienas sakinys, Instagram ir Facebook nuorodos, pastaba apie kainas. Šalia logotipo viršuje nieko nededame.
+Viršus (balta juosta) yra `bandymas/index.html`: logotipas, po juo šiandienos data, apačioje trys žingsniai (Ieškau, Planuoju, Perku). `programa.js` tik pažymi, kuris žingsnis aktyvus (`steps(n)`). Apačia (`footer.site`) taip pat yra `index.html` ir rodoma visuose puslapiuose: vienas sakinys, Instagram ir Facebook nuorodos, pastaba apie kainas. Viršus neprilipdytas: slenka kartu su puslapiu. Logotipas yra tik viršuje, šalia jo nieko nededame.

@@ -451,6 +451,10 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     expect(await p.textContent('#today') === wdn + ', ' + day, 'viršuje ne šiandienos data: ' + await p.textContent('#today'));
     const [hb, tb] = [await p.locator('header .brand').boundingBox(), await p.locator('#today').boundingBox()];
     expect(tb.y >= hb.y + hb.height, 'data ne po logotipo eilute');
+    await p.evaluate(() => scrollTo(0, 600)); await p.waitForTimeout(100);
+    expect((await p.locator('header .brand').boundingBox()).y < 0, 'viršus turi slinkti kartu su puslapiu, ne būti prilipęs');
+    expect(await p.locator('footer .brand').count() === 0, 'logotipas turi būti tik viršuje');
+    await p.evaluate(() => scrollTo(0, 0));
     for (const t of ['akcijos', 'megst', 'mano', 'perku']) expect(await p.locator(`nav.tabs a[data-t=${t}]`).count() === 1, 'nėra skirtuko ' + t);
     await p.goto(base + '/bandymas/#megst'); await p.waitForSelector('.dchip');
     expect(await p.locator('nav.steps a.on').textContent().then(t => t.includes('Ieškau')), 'Mėgstamos ne 1 žingsnyje');
