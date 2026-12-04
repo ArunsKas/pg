@@ -431,8 +431,8 @@ function setTab(t) { document.querySelectorAll('nav.tabs a').forEach(a => a.setA
 const seen = g => g.items.filter(p => inList(p.id) || S.hid[p.id]).length;
 
 // ---------- Eiga: 1 Ieškau → 2 Planuoju → 3 Perku ----------
-const steps = n => `<nav class="steps" aria-label="Žingsniai">${[['#', 'Ieškau'], ['#mano', 'Planuoju'], ['#perku', 'Perku']].map(([h, t], i) =>
-  `<a href="${h}" class="${i + 1 === n ? 'on' : i + 1 < n ? 'past' : ''}"><i>${i + 1}</i>${t}</a>`).join('<span class="sep"></span>')}</nav>`;
+// Žingsniai yra puslapio viršuje (index.html); čia tik pažymima, kuriame žingsnyje esame.
+const steps = n => { document.querySelectorAll('nav.steps a').forEach((a, i) => { a.className = i + 1 === n ? 'on' : i + 1 < n ? 'past' : ''; a.setAttribute('aria-current', i + 1 === n ? 'step' : 'false'); }); return ''; };
 const money = v => v.toFixed(2).replace('.', ',') + ' €';
 // Suma ir sutaupymas tik toms prekėms, kurių kaina parašyta eurais (be „-25 %“, „1+1“, „€/kg“)
 function sums(ps) {
@@ -462,7 +462,7 @@ function home() {
       <span class="bar"${s ? '' : ' hidden'}><i style="width:${Math.round(s / n * 100)}%"></i></span></div></a>`;
   };
   const nh = Object.keys(S.hid).length;
-  view.innerHTML = steps(1) + `<h1 style="margin-top:18px">Kur pigiausia?</h1>
+  view.innerHTML = steps(1) + `<h1>Kur pigiausia?</h1>
     <form class="search" id="search" role="search"><input id="q" type="search" placeholder="Įrašyk prekę, pvz. sviestas" autocomplete="off" enterkeyhint="search" aria-label="Prekės paieška" value="${esc(home.q || '')}"></form>
     <div id="gchips"></div>
     <div id="res"></div>
@@ -471,8 +471,7 @@ function home() {
     <h2 class="h2">Atrinktos akcijos</h2>
     <p class="intro">Atsidaryk sąrašą ir braukyk prekes: į dešinę – pirksiu, į kairę – nereikia. Tavo sąrašas lieka šiame telefone.</p>
     <div class="sets">${SETS.length ? [all, ...SETS].filter(Boolean).map(card).join('') : '<div class="list empty">Naujas akcijas įkelsime netrukus.</div>'}</div>
-    ${nh ? `<a class="more" href="#paslepta">Paslėptos prekės (${nh})</a>` : ''}
-    <footer>Kainos iš tinklų leidinių, parduotuvėje gali šiek tiek skirtis. Naujausias akcijas pirmiausia rodome <a class="soc" href="https://www.instagram.com/prekiugidas/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor" stroke="none"/></svg>Instagram</a> ir <a class="soc" href="https://www.facebook.com/profile.php?id=61596909817906"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M13.3 22.4v-7.9h2.6l.4-3h-3V9.6c0-.9.3-1.5 1.5-1.5h1.6V5.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.6v3h2.6v7.9z" fill="#FFD23F"/></svg>Facebook</a>.</footer>`;
+    ${nh ? `<a class="more" href="#paslepta">Paslėptos prekės (${nh})</a>` : ''}`;
   const q = $('#q');
   q.oninput = () => { home.q = q.value; homeRes(); };
   $('#search').onsubmit = e => { e.preventDefault(); q.blur(); };
@@ -669,7 +668,7 @@ function mano() {
   }
   if (own.length) html += `<div class="grp shop">${ICON.pen}<b>Bet kurioje parduotuvėje</b><span>${own.length}</span></div>` + own.map(p => rowHtml(p, 'mano', {done: p.done})).join('');
   const total = items.length + own.length, bought = items.concat(own).filter(p => p.done).length, m = sums(items);
-  view.innerHTML = steps(2) + `<h1 style="margin-top:18px">Planas</h1>
+  view.innerHTML = steps(2) + `<h1>Planas</h1>
     ${total ? `<div class="sum"><div><small>Iš viso, apie</small><b>${m.sum ? money(m.sum) : '–'}</b></div><div><small>Sutaupysi apie</small><b class="g">${m.save ? money(m.save) : '–'}</b></div><div><small>Parduotuvės</small><b>${shops.length}${own.length && !shops.length ? '' : ''}</b></div></div>
     ${m.unknown ? `<p class="small" style="margin-top:8px">Į sumą neįskaičiuota: ${m.unknown} ${plural(m.unknown, 'prekė', 'prekės', 'prekių')} (nuolaida nurodyta procentais arba kaina už kg).</p>` : ''}` : '<p class="intro">Kol kas tuščia.</p>'}
     <form class="add" id="add"><input id="own-txt" placeholder="Pridėk savo, pvz. duona" maxlength="80" autocomplete="off" aria-label="Savas įrašas"><button class="btn main">Pridėti</button></form>
@@ -861,7 +860,7 @@ function megst() {
   const now = rules.length ? `<h2 class="h2">Dabar akcijose <small>${all.length}</small></h2>
     <div class="list" id="fav-now">${all.length ? all.map(x => rowHtml(x.p, 'set', {why: ruleName(x.r), fresh: !seen.has(x.p.id)})).join('') : '<div class="empty">Šiuo metu tavo prekių akcijose nėra. Užsuk, kai išeis nauji leidiniai.</div>'}</div>
     <div id="fav-add-bar"></div>` : '';
-  view.innerHTML = steps(1) + `<h1 style="margin-top:18px">Mėgstamos</h1>
+  view.innerHTML = steps(1) + `<h1>Mėgstamos</h1>
     ${rules.length ? now + chips : chips}
     <h2 class="h2">Kitos prekės</h2>
     <form class="add" id="fav-add"><input id="fav-txt" placeholder="Pvz. jogurtas arba sviestas 82 %" maxlength="40" autocomplete="off" aria-label="Kokią prekę sekti"><button class="btn main">Sekti</button></form>
@@ -911,7 +910,7 @@ function perku() {
   const ch = S.shop;
   const mine = items.filter(p => p.tinklas === ch).concat(own);
   if (!mine.length) {
-    view.innerHTML = steps(3) + `<h1 style="margin-top:18px">Parduotuvėje</h1><div class="list empty"><b>Plane nieko nėra</b>Pirmiausia <a href="#">išsirink akcijas</a> ir įsidėk jas į planą.</div>`;
+    view.innerHTML = steps(3) + `<h1>Parduotuvėje</h1><div class="list empty"><b>Plane nieko nėra</b>Pirmiausia <a href="#">išsirink akcijas</a> ir įsidėk jas į planą.</div>`;
     return;
   }
   const todo = mine.filter(p => !p.done), got = mine.filter(p => p.done);
@@ -960,6 +959,7 @@ function route() {
   const h = location.hash.slice(1);
   scrollTo(0, 0);
   keepAwake(h === 'perku');
+  steps(1);
   if (h.startsWith('s-')) setView(h.slice(2));
   else if (h.startsWith('g-')) grupe(h.slice(2));
   else if (h.startsWith('l-')) received(h.slice(2));

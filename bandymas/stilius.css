@@ -350,3 +350,26 @@ h1{font-size:clamp(24px,6.8vw,28px);letter-spacing:-.02em;line-height:1.15}
 .bn b,.bp{font-size:17px}
 .btn.go{font-size:16px}
 .intro{font-size:15px}
+
+/* Viršus: logotipas, po juo data, apačioje – trys žingsniai. Balta juosta per visą plotį. */
+header.top{display:block;padding:0;background:var(--w);border-bottom:var(--bd)}
+header.top .app{padding-top:14px}
+header.top .brand{display:inline-block;font-size:15px;letter-spacing:.14em}
+.today{margin-top:8px;font-size:14px;font-weight:500;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:12px;font-size:14px;font-weight:600}
+.steps a{justify-content:center;gap:8px;padding:10px 0 11px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px}
+.steps i{width:22px;height:22px;font-size:12.5px;font-weight:700;background:none;box-shadow:inset 0 0 0 1.5px #CFCCC2;color:var(--mute)}
+.steps a.on{color:var(--k);font-weight:700;border-bottom-color:var(--k)}
+.steps a.on i{background:var(--k);color:var(--y);box-shadow:none}
+.steps a.past{color:var(--k2)}
+.steps a.past i{background:none;color:var(--k2);box-shadow:inset 0 0 0 1.5px var(--k2)}
+main>h1:first-child,main>.back:first-child{margin-top:20px}
+
+/* Apačia: tas pats logotipas, vienas sakinys, nuorodos ir pastaba apie kainas */
+footer.site{margin-top:40px;padding-top:20px;border-top:2px solid rgba(20,20,20,.16);font-size:14px;font-weight:500;color:var(--k2);line-height:1.5}
+footer.site .brand{font-size:13px}
+footer.site p{margin-top:10px}
+footer.site .follow{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px}
+footer.site .soc{color:var(--k);font-weight:700;gap:7px;text-decoration:none;padding:6px 0}
+footer.site .soc svg{width:19px;height:19px}
+footer.site .fine{font-size:12.5px;color:var(--k2);margin-top:12px}
