@@ -1,0 +1,242 @@
+// Prekių gido automatiniai testai. Paleidimas: node testai/testai.js
+// Tikrina duomenis ir abu puslapius (/ ir /nauja/) telefono ekrane: braukimą ir jo spalvas,
+// paiešką, „baigiasi šiandien“, mano sąrašą, savus įrašus, nuorodas, Keep tekstą, klaidas konsolėje.
+// Data „užšaldoma“ ties naujausio sąrašo data, todėl testai nepriklauso nuo šiandienos.
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const {chromium, devices} = require('playwright');
+
+const ROOT = path.resolve(__dirname, '..');
+const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png'};
+let ok = 0, fail = 0;
+const pass = m => { ok++; console.log('  ✓ ' + m); };
+const bad = (m, e) => { fail++; console.log('  ✗ ' + m + (e ? '\n      ' + String(e.message || e).split('\n')[0] : '')); };
+async function test(name, fn) { try { await fn(); pass(name); } catch (e) { bad(name, e); } }
+const expect = (c, m) => { if (!c) throw new Error(m); };
+
+// ---------- Duomenų patikra ----------
+const TINKLAI = ['IKI', 'Lidl', 'Maxima', 'Rimi', 'Norfa', 'Aibė'];
+const D = /^\d{4}-\d{2}-\d{2}$/;
+function checkData() {
+  console.log('Duomenys');
+  const idx = JSON.parse(fs.readFileSync(path.join(ROOT, 'duomenys/sarasai.json'), 'utf8')).sarasai;
+  const lists = {};
+  test('sarasai.json yra sąrašas', () => expect(Array.isArray(idx) && idx.length, 'tuščias'));
+  for (const s of idx) {
+    test(`${s}.json teisingas`, () => {
+      const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'duomenys', s + '.json'), 'utf8'));
+      for (const k of ['data', 'zyme', 'antraste', 'prekes']) expect(k in d, 'trūksta ' + k);
+      d.prekes.forEach((p, i) => {
+        for (const k of ['tinklas', 'preke', 'kaina', 'nuo', 'iki']) expect(p[k], `${i + 1}. prekei trūksta ${k}`);
+        expect(TINKLAI.includes(p.tinklas), `nežinomas tinklas ${p.tinklas}`);
+        expect(D.test(p.nuo) && D.test(p.iki) && p.nuo <= p.iki, `blogos datos: ${p.preke}`);
+      });
+      lists[s] = d;
+    });
+  }
+  return lists;
+}
+
+// ---------- Paprastas serveris ----------
+function serve() {
+  const srv = http.createServer((req, res) => {
+    let p = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
+    let f = path.join(ROOT, p);
+    if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+    if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+    if (!fs.existsSync(f)) { res.writeHead(404, {'content-type': TYPES['.html']}); return res.end(fs.readFileSync(path.join(ROOT, '404.html'))); }
+    res.writeHead(200, {'content-type': TYPES[path.extname(f)] || 'application/octet-stream'});
+    res.end(fs.readFileSync(f));
+  });
+  return new Promise(r => srv.listen(0, '127.0.0.1', () => r(srv)));
+}
+
+// Braukimas pirštu (tikri „touch“ įvykiai, kaip telefone)
+async function swipe(page, cdp, sel, dx, during) {
+  const b = await page.locator(sel).boundingBox();
+  const x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y}]});
+  for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: x + dx * i / 10, y}]});
+  const seen = during ? await during() : null;
+  await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+  await page.waitForTimeout(450);
+  return seen;
+}
+const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2') || '{}'));
+
+(async () => {
+  const lists = checkData();
+  const srv = await serve();
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const day = Object.values(lists).map(d => d.data).sort().pop();
+  const now = new Date(day + 'T08:00:00Z'); // 10:00 Lietuvos laiku
+  const all = Object.values(lists).flatMap(d => d.prekes);
+  console.log(`\nPuslapiai (data ${day}, telefono ekranas)`);
+
+  const browser = await chromium.launch();
+  const ctxOpts = {...devices['Pixel 7'], deviceScaleFactor: 1, permissions: ['clipboard-read', 'clipboard-write']};
+  async function newPage() {
+    const ctx = await browser.newContext(ctxOpts);
+    await ctx.route(/goatcounter|zgo\.at|fonts\.(googleapis|gstatic)/, r => r.abort());
+    const page = await ctx.newPage();
+    await page.clock.setFixedTime(now);
+    page.errors = [];
+    page.on('pageerror', e => page.errors.push(e.message));
+    page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|net::/.test(m.text())) page.errors.push(m.text()); });
+    page.cdp = await ctx.newCDPSession(page);
+    return page;
+  }
+  const noScroll = async page => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'puslapis platesnis už ekraną');
+
+  const page = await newPage();
+
+  await test('Senas puslapis / atsidaro su sąrašais ir ikonėlėmis', async () => {
+    const p = await newPage();
+    await p.goto(base + '/'); await p.waitForSelector('.gcard');
+    expect(await p.locator('header .soc svg').count() >= 2, 'nėra Instagram/Facebook ikonėlių');
+    await noScroll(p); expect(!p.errors.length, p.errors.join('; '));
+    await p.context().close();
+  });
+
+  await test('Nauja pradžia: paieška, atrinktos akcijos, ikonėlės, be klaidų', async () => {
+    await page.goto(base + '/nauja/'); await page.waitForSelector('.set');
+    expect(await page.locator('#q').count() === 1, 'nėra paieškos');
+    expect(await page.locator('.set').count() >= 2, 'per mažai sąrašų');
+    expect(await page.locator('header .soc svg').count() >= 2, 'nėra ikonėlių viršuje');
+    expect(await page.locator('footer .soc svg').count() >= 2, 'nėra ikonėlių apačioje');
+    await noScroll(page);
+  });
+
+  await test('„Baigiasi šiandien“ rodo tik šiandien besibaigiančias', async () => {
+    const want = all.some(p => p.iki === day && p.nuo <= day);
+    const h = await page.locator('#soon h2').allTextContents();
+    expect(want === h.some(t => t.startsWith('Baigiasi šiandien')), 'skiltis rodoma neteisingai');
+  });
+
+  await test('Paieška randa prekę ir pigiausią rodo pirmą', async () => {
+    const counts = {};
+    for (const p of all) if (p.vieneto_kaina) for (const w of p.preke.toLowerCase().match(/[a-ząčęėįšųūž]{5,}/g) || []) counts[w] = (counts[w] || 0) + 1;
+    const word = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+    await page.fill('#q', word); await page.waitForTimeout(150);
+    expect(await page.locator('#res .row').count() > 0, `„${word}“ nerasta`);
+    const groups = await page.$$eval('#res .list', ls => [...ls[0].children].reduce((g, el) => {
+      if (el.classList.contains('grp')) g.push([]); else if (g.length && el.querySelector('.pr span')) g[g.length - 1].push(parseFloat(el.querySelector('.pr span').textContent.replace(',', '.'))); return g; }, []));
+    for (const g of groups) expect(g.every((v, i) => !i || g[i - 1] <= v), 'ne pagal kainą: ' + g.join(', '));
+    await page.fill('#q', 'zzzqqq'); await page.waitForTimeout(100);
+    expect((await page.locator('#res').textContent()).includes('Neradome'), 'nėra „Neradome“');
+    await page.fill('#q', '');
+  });
+
+  const slug = Object.keys(lists).find(s => lists[s].prekes.filter(p => p.iki >= day).length >= 4);
+  await test('Braukimas sąraše: dešinėn žalia „Pirksiu“, kairėn raudona „Nereikia“', async () => {
+    await page.goto(base + '/nauja/#s-' + slug); await page.waitForSelector('.seg');
+    await page.click('.seg button[data-v=list]'); await page.waitForSelector('.row');
+    const colors = sel => () => page.$eval(sel, r => {
+      const v = e => getComputedStyle(e).visibility === 'visible' ? getComputedStyle(e).backgroundColor : null;
+      return {r: v(r.querySelector('.under.r')), l: v(r.querySelector('.under.l'))};
+    });
+    const c1 = await swipe(page, page.cdp, '.row:nth-of-type(2) .in', 120, colors('.row:nth-of-type(2)'));
+    expect(c1.r === 'rgb(31, 157, 85)' && !c1.l, 'dešinėn ne žalia: ' + JSON.stringify(c1));
+    expect((await store(page)).list.length === 1, 'prekė neįdėta į sąrašą');
+    const c2 = await swipe(page, page.cdp, '.row:nth-of-type(3) .in', -120, colors('.row:nth-of-type(3)'));
+    expect(c2.l === 'rgb(230, 57, 70)' && !c2.r, 'kairėn ne raudona: ' + JSON.stringify(c2));
+    expect(Object.keys((await store(page)).hid).length === 1, 'prekė nepaslėpta');
+    expect(!page.errors.length, page.errors.join('; '));
+  });
+
+  await test('Kortelės: mygtukai, braukimas ir „Atšaukti“', async () => {
+    await page.click('.seg button[data-v=deck]'); await page.waitForSelector('#card');
+    const nr = async () => (await page.locator('.card .nr').textContent()).trim();
+    const a = await nr();
+    await page.click('#b-yes'); await page.waitForTimeout(350);
+    expect(await nr() !== a, 'kortelė nepasikeitė');
+    await page.click('#b-undo'); await page.waitForTimeout(150);
+    expect(await nr() === a, 'atšaukti neveikia');
+    await swipe(page, page.cdp, '#card', -160);
+    expect(await nr() !== a, 'braukimas kairėn neveikia');
+    await noScroll(page);
+  });
+
+  await test('Mano sąrašas: savas įrašas, nupirkta, Keep tekstas', async () => {
+    await page.goto(base + '/nauja/#mano'); await page.waitForSelector('#add');
+    await page.fill('#own-txt', 'Duona'); await page.click('#add button'); await page.waitForTimeout(100);
+    expect((await store(page)).own.some(o => o.txt === 'Duona'), 'savas įrašas neišsaugotas');
+    await page.locator('.row .cb').first().click(); await page.waitForTimeout(100);
+    expect((await store(page)).list.some(x => x.done), 'nepažymėta nupirkta');
+    await page.locator('.row .cb').first().click();
+    await page.click('#b-copy'); await page.waitForTimeout(150);
+    const t = await page.evaluate(() => navigator.clipboard.readText());
+    expect(/▬▬ [A-ZĖ]+ ▬▬/.test(t) && t.includes('Duona'), 'Keep tekstas blogas: ' + t.slice(0, 80));
+    await noScroll(page);
+  });
+
+  let link;
+  await test('Trumpa nuoroda sąrašui siųsti', async () => {
+    await page.evaluate(() => { navigator.share = undefined; });
+    await page.click('#b-link'); await page.waitForTimeout(150);
+    link = (await page.evaluate(() => navigator.clipboard.readText())).split(' ').pop();
+    expect(/#k-[0-9a-z]+,Duona$/.test(link), 'netikėta nuoroda: ' + link);
+    expect(link.length < base.length + 60, 'nuoroda per ilga: ' + link.length);
+  });
+
+  await test('Atsiųsta nuoroda atsidaro kitame telefone ir įsideda į sąrašą', async () => {
+    const p = await newPage();
+    await p.goto(link); await p.waitForSelector('#b-take');
+    expect((await p.locator('h1').textContent()).includes('atsiųstas'), 'ne tas puslapis');
+    expect(await p.locator('.row').count() === 2, 'turi būti 2 eilutės (prekė ir Duona)');
+    await p.click('#b-take'); await p.waitForTimeout(200);
+    const s = await store(p);
+    expect(s.list.length === 1 && s.own.length === 1, 'neįsidėjo: ' + JSON.stringify(s).slice(0, 80));
+    expect(!p.errors.length, p.errors.join('; '));
+    await p.context().close();
+  });
+
+  await test('Sena ilga nuoroda (#l-) dar veikia', async () => {
+    const p = await newPage();
+    const it = all.find(x => x.iki >= day);
+    const code = Buffer.from(JSON.stringify({i: [[it.tinklas, it.preke, it.kaina, it.nuo, it.iki, '', '']], o: ['Pienas']})).toString('base64url');
+    await p.goto(base + '/nauja/#l-' + code); await p.waitForSelector('#b-take');
+    expect(await p.locator('.row').count() === 2, 'blogai atkoduota');
+    await p.context().close();
+  });
+
+  await test('Paslėptos: prekę galima grąžinti', async () => {
+    await page.goto(base + '/nauja/#paslepta'); await page.waitForSelector('.row');
+    const n = Object.keys((await store(page)).hid).length;
+    await page.click('[data-a=unhide]'); await page.waitForTimeout(150);
+    expect(Object.keys((await store(page)).hid).length === n - 1, 'negrąžinta');
+  });
+
+  await test('Senos varnelės (pg-pazymeta) pereina į naują sąrašą', async () => {
+    const p = await newPage();
+    const it = all.find(x => x.iki >= day && x.nuo <= day);
+    const old = (it.tinklas + '-' + it.preke).toLowerCase().replace(/[^a-z0-9ąčęėįšųūž]+/g, '-');
+    await p.goto(base + '/nauja/'); await p.evaluate(o => { localStorage.clear(); localStorage.setItem('pg-pazymeta', JSON.stringify([o])); }, old);
+    await p.reload(); await p.waitForSelector('.set');
+    expect((await store(p)).list.length === 1, 'neperkelta');
+    await p.context().close();
+  });
+
+  await test('Senos nuorodos ?s= veikia abiejuose puslapiuose', async () => {
+    const p = await newPage();
+    await p.goto(base + '/?s=' + slug); await p.waitForSelector('label.it');
+    await p.goto(base + '/nauja/?s=' + slug); await p.waitForSelector('.seg');
+    expect(!p.errors.length, p.errors.join('; '));
+    await p.context().close();
+  });
+
+  await test('Siauras telefonas (360 px): niekas neišlenda už ekrano', async () => {
+    const ctx = await browser.newContext({viewport: {width: 360, height: 740}, isMobile: true, hasTouch: true});
+    await ctx.route(/goatcounter|zgo\.at|fonts\.(googleapis|gstatic)/, r => r.abort());
+    const p = await ctx.newPage(); await p.clock.setFixedTime(now);
+    for (const h of ['', '#s-' + slug, '#mano', '#paslepta']) { await p.goto(base + '/nauja/' + h); await p.waitForTimeout(300); await noScroll(p); }
+    await ctx.close();
+  });
+
+  await test('Konsolėje nėra klaidų', async () => expect(!page.errors.length, page.errors.join('; ')));
+
+  await browser.close(); srv.close();
+  console.log(`\n${fail ? '✗' : '✓'} Praėjo ${ok}, nepavyko ${fail}`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

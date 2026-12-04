@@ -102,7 +102,7 @@ async function load() {
   SETS = raw.map((d, i) => d && {slug: idx[i], d}).filter(Boolean).map(({slug, d}) => {
     const items = d.prekes.map(p => {
       const id = norm(p.tinklas + '-' + p.preke + '-' + p.nuo);
-      if (!byId.has(id)) byId.set(id, {...p, id, old: norm(p.tinklas + '-' + p.preke)});
+      if (!byId.has(id)) byId.set(id, {...p, id, old: (p.tinklas + '-' + p.preke).toLowerCase().replace(/[^a-z0-9ąčęėįšųūž]+/g, '-') /* kaip senoje svetainėje */});
       return byId.get(id);
     }).filter(p => p.iki >= today);
     const ps = d.prekes;
