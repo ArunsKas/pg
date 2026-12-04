@@ -17,6 +17,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="stilius.css">
+<!-- Lankytojų apskaita: GoatCounter (be slapukų). Statistika: https://prekiugidas.goatcounter.com -->
+<script data-goatcounter="https://prekiugidas.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+// Skaičiuoja „Išsaugoti telefone“ ir „Kopijuoti“ paspaudimus kaip įvykius
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('#share,#b-share,#copy,#b-copy'); if (!b) return;
+  var v = /share/.test(b.id) ? 'issaugoti-telefone' : 'kopijuoti';
+  if (window.goatcounter && goatcounter.count) goatcounter.count({path: v, title: b.textContent.trim(), event: true});
+});
+</script>
 </head>
 <!-- Šio failo keisti nereikia. Turinys imamas iš /duomenys/*.json (žr. README.md). -->
 <body>
