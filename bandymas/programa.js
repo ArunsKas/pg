@@ -462,8 +462,7 @@ function home() {
       <span class="bar"${s ? '' : ' hidden'}><i style="width:${Math.round(s / n * 100)}%"></i></span></div></a>`;
   };
   const nh = Object.keys(S.hid).length;
-  view.innerHTML = steps(1) + `<div class="date">${WD_NOM[d.getUTCDay()]}, ${MON[d.getUTCMonth()]} ${d.getUTCDate()} d.</div>
-    <h1>Kur pigiausia?</h1>
+  view.innerHTML = steps(1) + `<h1 style="margin-top:18px">Kur pigiausia?</h1>
     <form class="search" id="search" role="search"><input id="q" type="search" placeholder="Įrašyk prekę, pvz. sviestas" autocomplete="off" enterkeyhint="search" aria-label="Prekės paieška" value="${esc(home.q || '')}"></form>
     <div id="gchips"></div>
     <div id="res"></div>
@@ -973,28 +972,14 @@ function route() {
 }
 
 // ---------- Paleidimas ----------
-// Kalendoriaus lapelis prie logotipo: „PN / 4“; paspaudus – pilna data ir kas šiandien galioja
-const WD_2 = ['SK', 'PR', 'AN', 'TR', 'KT', 'PN', 'ŠT'];
-function dayPanel() {
-  const b = $('#dday'), pn = $('#dpanel'); if (!b || !pn) return;
-  const open = b.getAttribute('aria-expanded') === 'true';
-  const now = live().filter(p => p.nuo <= today), ends = now.filter(p => p.iki === today).length;
-  pn.innerHTML = `<b>${cap(WD_NOM[wd(today)])}, ${today}</b>
-    <span>Šiandien galioja ${pl(now.length, 'akcija', 'akcijos', 'akcijų')}${ends ? `, iš jų ${ends} ${plural(ends, 'baigiasi', 'baigiasi', 'baigiasi')} šiandien` : ''}.</span>`;
-  pn.hidden = !open;
-}
-{ const b = $('#dday');
-  if (b) {
-    b.innerHTML = `<i>${WD_2[wd(today)]}</i><b>${+today.slice(8)}</b>`; b.hidden = false;
-    b.setAttribute('aria-label', 'Šiandien ' + WD_NOM[wd(today)] + ', ' + today + '. Paspausk, kad matytum daugiau');
-    b.onclick = () => { b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') === 'true' ? 'false' : 'true'); dayPanel(); };
-  } }
+// Šiandienos data viršuje, kad būtų lengva patikrinti, ar akcija galioja
+{ const t = $('#today'); if (t) t.textContent = cap(WD_NOM[wd(today)]) + ', ' + today; }
 $('#toast button').onclick = () => { if (last && last.own) S.own = JSON.parse(last.own); undo(); };
 const q = new URLSearchParams(location.search).get('s');
 if (q && !location.hash) history.replaceState(null, '', location.pathname + '#s-' + q);
 addEventListener('hashchange', route);
 renderTabs();
-load().then(() => { renderTabs(); route(); dayPanel(); }).catch(e => {
+load().then(() => { renderTabs(); route(); }).catch(e => {
   console.error(e);
   view.innerHTML = '<div class="list empty" style="margin-top:22px">Nepavyko įkelti akcijų. Perkrauk puslapį.</div>';
 });

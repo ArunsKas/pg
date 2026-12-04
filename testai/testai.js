@@ -446,14 +446,10 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     const p = await newPage();
     await p.goto(base + '/bandymas/'); await p.waitForSelector('.gchips');
     expect(await p.locator('nav.steps').count() === 1, 'nėra žingsnių');
-    const wd2 = ['SK', 'PR', 'AN', 'TR', 'KT', 'PN', 'ŠT'][new Date(day + 'T12:00:00Z').getUTCDay()];
-    expect(await p.textContent('#dday i') === wd2 && await p.textContent('#dday b') === String(+day.slice(8)), 'lapelyje ne ta diena: ' + await p.textContent('#dday'));
-    const [bb, db] = [await p.locator('header .brand').boundingBox(), await p.locator('#dday').boundingBox()];
-    expect(Math.abs((bb.y + bb.height / 2) - (db.y + db.height / 2)) < 6 && db.x > bb.x + bb.width, 'lapelis ne toje pačioje eilutėje šalia logotipo');
-    expect(await p.locator('#dpanel').isHidden(), 'skydelis atidarytas iš karto');
-    await p.click('#dday');
-    expect((await p.textContent('#dpanel')).includes(day) && /galioja \d+ akcij/.test(await p.textContent('#dpanel')), 'skydelyje nėra datos ar akcijų skaičiaus');
-    await p.click('#dday'); expect(await p.locator('#dpanel').isHidden(), 'skydelis neužsidaro');
+    const wdn = ['Sekmadienis', 'Pirmadienis', 'Antradienis', 'Trečiadienis', 'Ketvirtadienis', 'Penktadienis', 'Šeštadienis'][new Date(day + 'T12:00:00Z').getUTCDay()];
+    expect(await p.textContent('#today') === wdn + ', ' + day, 'viršuje ne šiandienos data: ' + await p.textContent('#today'));
+    const [hb, tb] = [await p.locator('header').boundingBox(), await p.locator('#today').boundingBox()];
+    expect(tb.y >= hb.y + hb.height, 'data ne po logotipo eilute');
     for (const t of ['akcijos', 'megst', 'mano', 'perku']) expect(await p.locator(`nav.tabs a[data-t=${t}]`).count() === 1, 'nėra skirtuko ' + t);
     await p.goto(base + '/bandymas/#megst'); await p.waitForSelector('.dchip');
     expect(await p.locator('nav.steps a.on').textContent().then(t => t.includes('Ieškau')), 'Mėgstamos ne 1 žingsnyje');
