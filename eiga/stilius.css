@@ -272,3 +272,13 @@ nav.tabs a{font-size:11.5px}
 .sum b span{display:block;font-size:12.5px;font-weight:600;color:var(--mute)}
 .share{flex-wrap:wrap}.share .btn{flex:1 1 auto;min-width:min-content}.share .btn:first-child{flex-grow:2}
 @media (max-width:380px){.sum{grid-template-columns:1fr 1fr}.sum div:nth-child(3){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:8px 12px}.sum div:nth-child(3) b{font-size:16px}}
+
+/* Sąrašo eilutė: kairėje pavadinimas, dešinėje kaina, po ja sena kaina ir širdutė */
+.row .top{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}
+.row .top .nm{min-width:0;overflow-wrap:break-word}
+.row .top .pr{margin-left:0;display:flex;flex-direction:column;align-items:flex-end}
+.row .pr .pl{display:flex;align-items:center;justify-content:flex-end;gap:2px;min-height:30px}
+.row .pr .heart{width:30px;height:30px;margin:0 -6px 0 0}
+.row .pr .heart svg{width:21px;height:21px}
+.row.bought .pr .heart{text-decoration:none}
+@media (max-width:360px){.row .pr b{font-size:17px}.row .in{gap:10px}}

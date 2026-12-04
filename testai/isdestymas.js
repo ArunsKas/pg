@@ -92,5 +92,26 @@ module.exports = function isdestymas() {
     const k = 'o' + a.label + '|' + b.label;
     if (!seen.has(k)) { seen.add(k); out.push(`„${a.label}“ (${name(a.el)}) užlipa ant „${b.label}“ (${name(b.el)})`); }
   }
+  // 4. Sąrašo eilutės tvarkingos: kaina dešinėje, širdutė iškart po kaina (ne atskiroje eilutėje),
+  //    visų eilučių kainos ir širdutės išlygiuotos vienoje linijoje
+  const rows = [...document.querySelectorAll('.row')].filter(r => !hidden(r) && r.querySelector('.pr b'));
+  const rights = new Set(), hearts = new Set();
+  for (const row of rows) {
+    const nm = row.querySelector('.nm'), b = row.querySelector('.pr b'), h = row.querySelector('.heart');
+    const lbl = text(nm ? nm.textContent : '');
+    const rb = b.getBoundingClientRect(), rn = nm.getBoundingClientRect();
+    rights.add(Math.round(rb.right));
+    if (rb.top > rn.top + 4) out.push(`„${lbl}“: kaina ne pirmoje eilutėje šalia pavadinimo`);
+    if (rb.left < rn.right - 1) out.push(`„${lbl}“: kaina ne dešinėje nuo pavadinimo`);
+    if (h) {
+      const rh = h.getBoundingClientRect();
+      hearts.add(Math.round(rh.right));
+      if (rh.top < rb.bottom - 2 || rh.top - rb.bottom > 10) out.push(`„${lbl}“: širdutė ne iškart po kaina`);
+      if (Math.abs(rh.right - rb.right) > 8) out.push(`„${lbl}“: širdutė neišlygiuota su kaina dešinėje`);
+    }
+  }
+  const spread = s => s.size ? Math.max(...s) - Math.min(...s) : 0;
+  if (spread(rights) > 2) out.push(`kainos eilutėse neišlygiuotos (dešinieji kraštai: ${[...rights].join(', ')})`);
+  if (spread(hearts) > 2) out.push(`širdutės eilutėse neišlygiuotos (dešinieji kraštai: ${[...hearts].join(', ')})`);
   return out;
 };

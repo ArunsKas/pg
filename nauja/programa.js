@@ -433,7 +433,7 @@ function rowHtml(p, mode, extra) {
   const under = mode === 'hid' || mode === 'view' ? '' : `<div class="under r">${mode === 'set' ? '+ PIRKSIU' : '✓ NUPIRKTA'}</div><div class="under l">${mode === 'set' ? 'NEREIKIA ✕' : 'IŠIMTI ✕'}</div>`;
   const body = p.own ? `<div class="mid"><div class="nm">${esc(p.txt)}</div></div>`
     : `<div class="mid"><div class="top"><div class="nm">${esc(p.preke)}${p.kiekis && !fold(p.preke).includes(fold(p.kiekis)) ? ` <i>${esc(p.kiekis)}</i>` : ''}</div>
-      <div class="pr"><b>${esc(p.kaina)}</b>${p.sena_kaina ? `<s>${esc(p.sena_kaina)}</s>` : ''}${x.unit ? `<span>${esc(x.unit)}</span>` : ''}</div>${heart}</div>
+      <div class="pr"><b>${esc(p.kaina)}</b>${p.sena_kaina || heart ? `<div class="pl">${p.sena_kaina ? `<s>${esc(p.sena_kaina)}</s>` : ''}${heart}</div>` : ''}${x.unit ? `<span>${esc(x.unit)}</span>` : ''}</div></div>
       <div class="tags">${x.fresh ? '<span class="fresh">Nauja</span>' : ''}${x.best ? '<span class="best">Pigiausia</span>' : ''}${mode === 'mano' || mode === 'view' ? '' : `<span class="ch">${dotHtml(p.tinklas)}${esc(p.tinklas)}</span>`}${tagsHtml(p)}</div></div>`;
   return `<div class="row${on && mode === 'set' ? ' on' : ''}${x.done ? ' bought' : ''}${!p.own && p.iki < today ? ' gone' : ''}" data-id="${esc(p.id)}">${under}<div class="in">${left}${body}${right}</div></div>`;
 }
