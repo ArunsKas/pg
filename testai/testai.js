@@ -250,12 +250,51 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     for (const [k, v] of Object.entries(r)) expect(v, 'neatitiko: ' + k);
   });
 
+  await test('Mėgstamos: riebumas, dydis ir žymės (sviestas 82 %, 1 l, be laktozės)', async () => {
+    const r = await page.evaluate(() => {
+      const {ruleHit, favExtras} = window.pgMegst;
+      const R = (w, x) => ({w, x});
+      const pct = {k: 'pct', v: 82}, size = {k: 'size', v: 1000, f: 'ml'}, tag = {k: 'tag', v: 'be laktoz'};
+      const ex = favExtras({preke: 'ROKIŠKIO NAMINIS sviestas 82 %', kiekis: '180 g', trumpai: 'Sviestas Rokiškio 180 g'}, ['sviestas']).map(c => c.label).join('|');
+      return {
+        riebumas: ruleHit(R(['sviestas'], [pct]), {preke: 'PILOS sviestas Extra 82 %'}) && !ruleHit(R(['sviestas'], [pct]), {preke: 'Sviestas 73 %'}),
+        dydis: ruleHit(R(['pienas'], [size]), {preke: 'Pienas 2,5 %', kiekis: '1 l'}) && !ruleHit(R(['pienas'], [size]), {preke: 'Pienas 2,5 %', kiekis: '0,5 l'}),
+        zyme: ruleHit(R(['pienas'], [tag]), {preke: 'Pienas be laktozės 1,5 %'}) && !ruleHit(R(['pienas'], [tag]), {preke: 'Pienas 1,5 %'}),
+        pasirinkimai: ex === '82 %|180 g|naminis' || ex,
+      };
+    });
+    for (const [k, v] of Object.entries(r)) expect(v === true, 'neatitiko: ' + k + ' ' + v);
+  });
+
+  await test('Mėgstamos: sviestas 82 % įrašius ranka ir pasirinkus širdutėje', async () => {
+    const p = await newPage();
+    await p.goto(base + '/nauja/#megst'); await p.waitForSelector('#fav-add');
+    await p.fill('#fav-txt', 'sviestas 82 %'); await p.click('#fav-add button'); await p.waitForTimeout(150);
+    let f = (await store(p)).fav[0];
+    expect(f && f.w.join() === 'sviestas' && f.x.length === 1 && f.x[0].k === 'pct' && f.x[0].v === 82, 'blogai suprasta: ' + JSON.stringify(f));
+    const it = all.find(x => x.iki >= day && /%/.test(x.preke) && /sviest/i.test(x.preke));
+    if (it) {
+      const s2 = Object.keys(lists).find(s => lists[s].prekes.includes(it));
+      await p.goto(base + '/nauja/#s-' + s2); await p.waitForSelector('.seg'); await p.click('.seg button[data-v=list]');
+      await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('pg2')); s.fav = []; localStorage.setItem('pg2', JSON.stringify(s)); });
+      await p.reload(); await p.waitForSelector('.row');
+      const row = p.locator('.row', {hasText: it.preke}).first();
+      await row.locator('[data-a=fav]').click(); await p.waitForSelector('#sheet .chipx');
+      await p.locator('#sheet .chipx', {hasText: '%'}).first().click(); await p.click('#f-ok'); await p.waitForTimeout(150);
+      f = (await store(p)).fav[0];
+      expect(f && f.x.some(c => c.k === 'pct'), 'riebumas neišsaugotas: ' + JSON.stringify(f));
+      expect(f.label.includes('%'), 'pavadinime nėra %');
+    }
+    expect(!p.errors.length, p.errors.join('; '));
+    await p.context().close();
+  });
+
   await test('Mėgstamos: širdutė prie prekės, skirtukas ir „Tavo mėgstamos akcijose“', async () => {
     const p = await newPage();
     await p.goto(base + '/nauja/#s-' + slug); await p.waitForSelector('.seg');
     await p.click('.seg button[data-v=list]'); await p.waitForSelector('.row');
     await p.locator('.row [data-a=fav]').first().click(); await p.waitForSelector('#sheet .opt');
-    await p.locator('#sheet .opt').last().click(); await p.waitForTimeout(150);
+    await p.locator('#sheet .opt').last().click(); await p.click('#f-ok'); await p.waitForTimeout(150);
     let s = await store(p);
     expect(s.fav.length === 1, 'mėgstama neišsaugota');
     expect(await p.locator('.row .heart.on').count() >= 1, 'širdutė neužsidegė');

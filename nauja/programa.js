@@ -79,11 +79,29 @@ const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
 // Mėgstama = žodžių taisyklė, ne konkreti akcija (akcijų id kas savaitę keičiasi).
 // Žodis atitinka, kai prekės pavadinime yra žodis su ta pačia pradžia (kava → kavos, sviestas → sviesto),
 // bet ne ilgesnis daugiau nei viena raide (pienas ≠ pieniškos, pienelis). Visi taisyklės žodžiai turi būti pavadinime.
-const STOP = new Set('ir ar su be is iš su atrinkti atrinktos atrinktas atrinkta įvairių ivairiu rūšių rusiu rūšys rusys šviežias šviezias šviežia sviezia šviežios sviezios lietuviškos lietuviskos lietuviški lietuviski šaldyti saldyti šaldytos saldytos gaminiai produktai prekės prekes vnt kg ml pak maišas maisas rit skalb extra ekstra original classic klasikinis'.split(' ').map(w => fold(w)));
+const STOP = new Set('ir ar su be is iš su atrinkti atrinktos atrinktas atrinkta įvairių ivairiu rūšių rusiu rūšys rusys šviežias šviezias šviežia sviezia šviežios sviezios lietuviškos lietuviskos lietuviški lietuviski šaldyti saldyti šaldytos saldytos gaminiai produktai prekės prekes vnt kg ml pak maišas maisas rit skalb arba sveriamos sveriami rūšys rusys extra ekstra original classic klasikinis'.split(' ').map(w => fold(w)));
 const toks = s => fold(s).split(/[^a-z0-9]+/).filter(Boolean);
 const stem = w => w.length <= 4 ? w.slice(0, Math.max(3, w.length - 1)) : w.length <= 6 ? w.slice(0, w.length - 2) : w.slice(0, w.length - 3);
 const wordHit = (w, ts) => { const st = stem(w); return ts.some(t => t.startsWith(st) && t.length <= w.length + 1); };
-const ruleHit = (r, p) => { const ts = toks(p.preke + ' ' + (p.trumpai || '')); return r.w.length > 0 && r.w.every(w => wordHit(w, ts)); };
+// Papildomos sąlygos (nebūtinos): riebumas %, dydis, žymės („be laktozės“), papildomi žodžiai („pupelės“)
+const TAGS = [['be laktozės', 'be laktoz'], ['ekologiškas', 'ekologisk'], ['BIO', 'bio'], ['be glitimo', 'be glitim'], ['be cukraus', 'be cukr'], ['veganiškas', 'vegan'],
+  ['lietuviškas', 'lietuvisk'], ['naminis', 'namin'], ['šviežias', 'sviez'], ['šaldytas', 'saldyt'], ['rūkytas', 'rukyt'], ['pilno grūdo', 'pilno grud'], ['be kaulų', 'be kaul'], ['be antibiotikų', 'be antibiotik']];
+const pctOf = s => [...String(s || '').matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)].map(m => parseFloat(m[1].replace(',', '.')));
+function sizeOf(src) {
+  const m = /(?:(\d+)\s*[×x]\s*)?(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l)(?![a-ząčęėįšųūž])/i.exec(String(src || ''));
+  if (!m) return null;
+  const u = m[3].toLowerCase(), n = parseFloat(m[2].replace(',', '.')) * (u === 'kg' || u === 'l' ? 1000 : 1) * (+m[1] || 1);
+  return {v: Math.round(n), f: u === 'kg' || u === 'g' ? 'g' : 'ml', label: m[0].replace(/\s+/g, ' ').trim()};
+}
+const tagHit = (stemTxt, p) => new RegExp('(^|[^a-z])' + stemTxt).test(fold(p.preke + ' ' + (p.trumpai || '')));
+function condHit(c, p) {
+  if (c.k === 'pct') return pctOf(p.preke).includes(c.v);
+  if (c.k === 'size') { const z = sizeOf(p.kiekis) || sizeOf(p.preke); return !!z && z.v === c.v && z.f === c.f; }
+  if (c.k === 'tag') return tagHit(c.v, p);
+  if (c.k === 'w') return wordHit(c.v, toks(p.preke + ' ' + (p.trumpai || '')));
+  return true;
+}
+const ruleHit = (r, p) => { const ts = toks(p.preke + ' ' + (p.trumpai || '')); return r.w.length > 0 && r.w.every(w => wordHit(w, ts)) && (r.x || []).every(c => condHit(c, p)); };
 const keyWords = s => toks(s).filter(w => w.length >= 3 && !/\d/.test(w) && !STOP.has(w));
 // Prekės ženklas: leidiniuose rašomas DIDŽIOSIOMIS (PILOS, FARM MILK). Rūšis: kiti trumpo pavadinimo žodžiai (sviestas, apelsinų sultys).
 const words = s => String(s || '').split(/[\s,.()/+\-–]+/).map(w => w.replace(/[^\p{L}']/gu, '').replace(/^'+|'+$/g, '')).filter(w => /\p{L}/u.test(w));
@@ -108,6 +126,22 @@ function favOptions(p) {
   if (!opts.length) mk(keyWords(p.preke).slice(0, 2), p.preke, 'Ši prekė', p.preke);
   return opts;
 }
+// Ką dar galima pasirinkti prie širdutės: tik tai, kas parašyta prie šios prekės
+function favExtras(p, base) {
+  const out = [], used = new Set(base || []);
+  for (const v of pctOf(p.preke)) out.push({k: 'pct', v, label: String(v).replace('.', ',') + ' %'});
+  const z = sizeOf(p.kiekis) || sizeOf(p.preke); if (z) out.push({k: 'size', v: z.v, f: z.f, label: z.label});
+  for (const [label, st] of TAGS) if (tagHit(st, p) && !used.has(plain(label))) out.push({k: 'tag', v: st, label});
+  const brand = new Set(words(p.preke + ' ' + (p.trumpai || '')).filter(caps).map(plain));
+  const taken = new Set([...used, ...TAGS.flatMap(t => toks(t[0]))]);
+  for (const w of words(p.preke).concat(words(p.trumpai))) {
+    const pw = plain(w);
+    if (out.filter(c => c.k === 'w').length >= 3) break;
+    if (pw.length < 4 || brand.has(pw) || STOP.has(pw) || [...taken].some(t => t && (t.startsWith(stem(pw)) || pw.startsWith(stem(t))))) continue;
+    taken.add(pw); out.push({k: 'w', v: pw, label: w.toLowerCase()});
+  }
+  return out.filter(c => condHit(c, p));
+}
 const favFor = p => (S.fav || []).filter(r => ruleHit(r, p));
 const favMatches = () => {
   const out = new Map();
@@ -118,7 +152,7 @@ const favMatches = () => {
   return [...out.values()].sort((a, b) => (a.nuo > today) - (b.nuo > today) || a.iki.localeCompare(b.iki));
 };
 const favNew = () => { const seen = new Set(S.favSeen || []); return favMatches().filter(p => !seen.has(p.id)); };
-window.pgMegst = {ruleHit, favOptions, keyWords, stem}; // testams
+window.pgMegst = {ruleHit, favOptions, favExtras, keyWords, stem, sizeOf}; // testams
 const offPct = p => { const a = num(p.kaina), b = num(p.sena_kaina); return a && b && b > a ? Math.round((1 - a / b) * 100) : 0; };
 function tagsHtml(p) {
   const w = when(p);
@@ -588,18 +622,30 @@ function favSheet(p, after) {
     $('#f-del').onclick = () => { S.fav = S.fav.filter(r => !has.includes(r)); save(); close(); toast('Nebeseki'); after && after(); };
   } else {
     const opts = favOptions(p);
-    sh.innerHTML = `<div class="sheet-bg"></div><div class="sheet-box" role="dialog" aria-label="Ką sekti">
-      <b>Ką sekti?</b><p>Kai išeis nauji leidiniai, tokias akcijas rodysime pradžioje.</p>
-      ${opts.map((o, i) => `<button class="opt" data-i="${i}"><strong>${esc(o.t)}</strong><span>${esc(o.d)}</span></button>`).join('')}
-      <button class="btn" id="f-x">Atšaukti</button></div>`;
-    sh.hidden = false;
-    sh.querySelectorAll('.opt').forEach(b => b.onclick = () => {
-      const o = opts[+b.dataset.i];
-      S.fav.push({id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label: o.label, w: o.w, t: Date.now()});
-      // jau matomos akcijos nėra „naujos“
-      S.favSeen = [...new Set([...(S.favSeen || []), ...favMatches().map(q => q.id)])];
-      save(); close(); toast('Įdėta į mėgstamas'); after && after();
-    });
+    let pick = 0;
+    const extras = () => favExtras(p, opts[pick].w);
+    const draw = () => {
+      const ex = extras();
+      sh.innerHTML = `<div class="sheet-bg"></div><div class="sheet-box" role="dialog" aria-label="Ką sekti">
+        <b>Ką sekti?</b><p>Kai išeis nauji leidiniai, tokias akcijas rodysime pradžioje.</p>
+        ${opts.map((o, i) => `<button class="opt" data-i="${i}" aria-pressed="${i === pick}"><strong>${esc(o.t)}</strong><span>${esc(o.d)}</span></button>`).join('')}
+        ${ex.length ? `<div class="xh">Dar tiksliau <span>(nebūtina)</span></div><div class="chips">${ex.map((c, i) => `<button class="chipx" data-x="${i}" aria-pressed="false">${esc(c.label)}</button>`).join('')}</div>` : ''}
+        <div class="sheet-acts"><button class="btn" id="f-x">Atšaukti</button><button class="btn main" id="f-ok">Sekti</button></div></div>`;
+      sh.hidden = false;
+      sh.querySelectorAll('.opt').forEach(b => b.onclick = () => { pick = +b.dataset.i; draw(); });
+      sh.querySelectorAll('.chipx').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'));
+      $('#f-x').onclick = close; sh.querySelector('.sheet-bg').onclick = close;
+      $('#f-ok').onclick = () => {
+        const o = opts[pick], x = [...sh.querySelectorAll('.chipx[aria-pressed=true]')].map(b => ex[+b.dataset.x]);
+        const label = [o.label, ...x.map(c => c.label)].join(' · ');
+        S.fav.push({id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label, w: o.w, x, t: Date.now()});
+        // jau matomos akcijos nėra „naujos“
+        S.favSeen = [...new Set([...(S.favSeen || []), ...favMatches().map(q => q.id)])];
+        save(); close(); toast('Įdėta į mėgstamas'); after && after();
+      };
+    };
+    draw();
+    return;
   }
   $('#f-x').onclick = close;
   sh.querySelector('.sheet-bg').onclick = close;
@@ -618,14 +664,22 @@ function megst() {
   }
   view.innerHTML = `<h1 style="margin-top:22px">Mėgstamos</h1>
     <p class="intro">Prekės, kurias seki. Kai jos atsiranda akcijose, rodome jas čia ir pradžioje.</p>
-    <form class="add" id="fav-add"><input id="fav-txt" placeholder="Ką sekti? Pvz. kava" maxlength="40" autocomplete="off" aria-label="Ką sekti"><button class="btn main">Sekti</button></form>
+    <form class="add" id="fav-add"><input id="fav-txt" placeholder="Pvz. kava arba sviestas 82 %" maxlength="40" autocomplete="off" aria-label="Ką sekti"><button class="btn main">Sekti</button></form>
     <div class="list">${html || `<div class="empty"><b>Kol kas nieko nesekate</b>Paspausk širdutę prie prekės arba įrašyk žodį viršuje, pvz. „kava“ ar „sūris“.</div>`}</div>`;
   view.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { S.fav = S.fav.filter(r => r.id !== b.dataset.del); save(); megst(); toast('Nebeseki'); });
   $('#fav-add').onsubmit = e => {
     e.preventDefault();
-    const t = $('#fav-txt').value.trim(), w = keyWords(t).length ? keyWords(t) : toks(t).filter(x => x.length >= 2);
-    if (!w.length) return;
-    S.fav.push({id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label: t, w: w.slice(0, 3), t: Date.now()});
+    const t = $('#fav-txt').value.trim(), w = keyWords(t).length ? keyWords(t) : toks(t).filter(x => x.length >= 2 && !/\d/.test(x));
+    if (!t) return;
+    // „sviestas 82 %“, „pienas 1 l“, „jogurtas be laktozės“: skaičiai ir žymės tampa papildomomis sąlygomis
+    const x = pctOf(t).map(v => ({k: 'pct', v, label: String(v).replace('.', ',') + ' %'}));
+    const z = sizeOf(t); if (z) x.push({k: 'size', v: z.v, f: z.f, label: z.label});
+    const tagStems = TAGS.filter(([, st]) => new RegExp('(^|[^a-z])' + st).test(fold(t)));
+    tagStems.forEach(([label, st]) => x.push({k: 'tag', v: st, label}));
+    const tagWords = new Set(tagStems.flatMap(([l]) => toks(l)));
+    const ww = w.filter(v => !tagWords.has(v) && !/^\d/.test(v));
+    if (!ww.length && !x.length) return;
+    S.fav.push({id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label: t, w: (ww.length ? ww : w).slice(0, 3), x, t: Date.now()});
     save(); megst(); $('#fav-txt').focus();
   };
   bindRows(null, {right: p => act('add', p), left: p => act('hide', p), redraw: megst}, ALL);
