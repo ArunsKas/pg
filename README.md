@@ -109,3 +109,13 @@ Jei domenui iv.lt pas tave veikia ir talpinimas (hostingas) su svetaine, perjung
 Aplanke `nauja/` yra nauja svetainės versija: rinkinio prekes galima braukti (į dešinę – į savo sąrašą, į kairę – nedomina), įrašyti savo prekes, grąžinti paslėptas. Ji naudoja tuos pačius `duomenys/*.json`, todėl atnaujinant duomenis nieko papildomai daryti nereikia. Lankytojo pasirinkimai saugomi tik jo naršyklėje (raktas `pg2`). Senos varnelės (`pg-pazymeta`) vieną kartą perkeliamos į naują sąrašą.
 
 Adresai: `/nauja/` (rinkiniai), `/nauja/#s-<sąrašas>` arba `/nauja/?s=<sąrašas>`, `/nauja/#mano`, `/nauja/#paslepta`.
+
+## Automatiniai testai
+
+Po kiekvieno įkėlimo į GitHub testai pasileidžia patys (skirtukas **Actions** → „Testai“). Jei kas nors sugenda, ten matysis raudonas kryželis ir klaidos aprašymas.
+
+Paleisti savo kompiuteryje: `npm install`, `npx playwright install chromium`, tada `npm test`.
+
+Testai tikrina: ar duomenų failai teisingi; ar abu puslapiai (/ ir /nauja/) atsidaro telefono ekrane be klaidų; braukimą pirštu ir jo spalvas (dešinėn žalia, kairėn raudona); paiešką ir pigiausios prekės vietą; „Baigiasi šiandien“; mano sąrašą, savus įrašus ir Keep tekstą; trumpą ir seną sąrašo nuorodą; paslėptų prekių grąžinimą; senų varnelių perkėlimą; ar niekas neišlenda už siauro telefono ekrano.
+
+Pakeitus `stilius.css` ar `programa.js`, `index.html` faile padidink versiją `?v=...`, kad telefonai iškart gautų naują failą.

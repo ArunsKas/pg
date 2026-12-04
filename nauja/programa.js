@@ -33,6 +33,9 @@ const ICON = {
   check: '<svg viewBox="0 0 16 16" fill="none" stroke="#FFD23F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
   x: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>',
   undo: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h9a5 5 0 0 1 0 10H8"/></svg>',
+  card: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M2.5 8h15M5.5 12.5h3"/></svg>',
+  ok: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>',
+  pen: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5l3 3L7 16H4v-3z"/></svg>',
   plus: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>',
 };
 
@@ -73,7 +76,7 @@ const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
 const offPct = p => { const a = num(p.kaina), b = num(p.sena_kaina); return a && b && b > a ? Math.round((1 - a / b) * 100) : 0; };
 function tagsHtml(p) {
   const w = when(p);
-  return `<span class="when ${w.c}">${w.t}</span>${p.kortele ? `<span>💳 ${esc(p.kortele)}</span>` : '<span class="free">Be kortelės</span>'}`;
+  return `<span class="when ${w.c}">${w.t}</span>${p.kortele ? `<span>${ICON.card}${esc(p.kortele)}</span>` : '<span class="free">Be kortelės</span>'}`;
 }
 const SNAP = ['tinklas', 'preke', 'trumpai', 'kiekis', 'kaina', 'sena_kaina', 'vieneto_kaina', 'nuo', 'iki', 'kortele', 'pastaba'];
 const snap = p => Object.fromEntries(SNAP.filter(k => p[k] != null).map(k => [k, p[k]]));
@@ -326,7 +329,7 @@ function setView(slug) {
 
 function rowHtml(p, mode, extra) {
   const on = inList(p.id), x = extra || {};
-  const left = mode === 'set' ? `<button class="ib plus${on ? ' on' : ''}" data-a="toggle" aria-label="${on ? 'Išimti iš sąrašo' : 'Į sąrašą'}">${on ? '✓' : ICON.plus}</button>`
+  const left = mode === 'set' ? `<button class="ib plus${on ? ' on' : ''}" data-a="toggle" aria-label="${on ? 'Išimti iš sąrašo' : 'Į sąrašą'}">${on ? ICON.ok : ICON.plus}</button>`
     : mode === 'mano' ? `<button class="cb" data-a="done" aria-label="Nupirkta">${ICON.check}</button>` : '';
   const right = mode === 'hid' ? '<button class="btn" data-a="unhide">Grąžinti</button>'
     : mode === 'mano' ? `<button class="ib x" data-a="del" aria-label="Išimti">${ICON.x}</button>` : '';
@@ -334,7 +337,7 @@ function rowHtml(p, mode, extra) {
   const body = p.own ? `<div class="mid"><div class="nm">${esc(p.txt)}</div></div>`
     : `<div class="mid"><div class="top" style="display:flex;gap:10px"><div class="nm" style="flex:1">${esc(p.preke)}${p.kiekis && !fold(p.preke).includes(fold(p.kiekis)) ? ` <i>${esc(p.kiekis)}</i>` : ''}</div>
       <div class="pr"><b>${esc(p.kaina)}</b>${p.sena_kaina ? `<s>${esc(p.sena_kaina)}</s>` : ''}${x.unit ? `<span>${esc(x.unit)}</span>` : ''}</div></div>
-      <div class="tags">${x.best ? '<span class="best">Pigiausia</span>' : ''}${mode === 'mano' || mode === 'view' ? '' : `<span class="ch" style="padding:2px 8px 2px 4px">${dotHtml(p.tinklas)}${esc(p.tinklas)}</span>`}${tagsHtml(p)}</div></div>`;
+      <div class="tags">${x.best ? '<span class="best">Pigiausia</span>' : ''}${mode === 'mano' || mode === 'view' ? '' : `<span class="ch">${dotHtml(p.tinklas)}${esc(p.tinklas)}</span>`}${tagsHtml(p)}</div></div>`;
   return `<div class="row${on && mode === 'set' ? ' on' : ''}${x.done ? ' bought' : ''}${!p.own && p.iki < today ? ' gone' : ''}" data-id="${esc(p.id)}">${under}<div class="in">${left}${body}${right}</div></div>`;
 }
 function bindRows(get, h, pool, root) {
@@ -374,7 +377,7 @@ function mano() {
     if (p.tinklas !== ch) { ch = p.tinklas; html += `<div class="grp">${dotHtml(ch)}${esc(ch)}</div>`; }
     html += rowHtml(p, 'mano', {done: p.done});
   }
-  if (own.length) html += `<div class="grp">📝 Kita</div>` + own.map(p => rowHtml(p, 'mano', {done: p.done})).join('');
+  if (own.length) html += `<div class="grp">${ICON.pen}Kita</div>` + own.map(p => rowHtml(p, 'mano', {done: p.done})).join('');
   const total = items.length + own.length, bought = items.concat(own).filter(p => p.done).length;
   view.innerHTML = `<h1 style="margin-top:22px">Mano sąrašas</h1>
     <p class="intro">${total ? `${total} ${plural(total, 'prekė', 'prekės', 'prekių')}${bought ? `, nupirkta ${bought}` : ''}. Parduotuvėje pažymėk, ką jau įsidėjai į krepšelį.` : 'Kol kas tuščia.'}</p>
@@ -494,7 +497,7 @@ function received(code, short) {
     if (p.tinklas !== ch) { ch = p.tinklas; html += `<div class="grp">${dotHtml(ch)}${esc(ch)}</div>`; }
     html += rowHtml(p, 'view');
   }
-  if (L.own.length) html += '<div class="grp">📝 Kita</div>' + L.own.map(t => rowHtml({own: 1, txt: t, id: 'x'}, 'view')).join('');
+  if (L.own.length) html += `<div class="grp">${ICON.pen}Kita</div>` + L.own.map(t => rowHtml({own: 1, txt: t, id: 'x'}, 'view')).join('');
   const n = items.length + L.own.length;
   view.innerHTML = `<h1 style="margin-top:22px">Tau atsiųstas pirkinių sąrašas</h1>
     <p class="intro">${n} ${plural(n, 'prekė', 'prekės', 'prekių')}.${gone ? ` ${gone} ${plural(gone, 'akcija jau baigėsi', 'akcijos jau baigėsi', 'akcijų jau baigėsi')}, jų nerodome.` : ''}</p>
