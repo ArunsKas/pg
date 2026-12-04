@@ -14,7 +14,10 @@
       "kaina": "1+1",
       "nuo": "2026-12-04",
       "iki": "2026-12-04",
-      "pastaba": "Abi dėžutės turi būti tos pačios kainos"
+      "pastaba": "Abi dėžutės turi būti tos pačios kainos",
+      "grupe": "gerimai",
+      "rusis": "kava",
+      "palyginimas": "kapsulės"
     },
     {
       "tinklas": "Lidl",
@@ -23,7 +26,8 @@
       "kaina": "-25 %",
       "nuo": "2026-12-04",
       "iki": "2026-12-04",
-      "kortele": "Lidl Plus kuponas"
+      "kortele": "Lidl Plus kuponas",
+      "grupe": "mesa"
     },
     {
       "tinklas": "IKI",
@@ -34,7 +38,8 @@
       "nuo": "2026-12-05",
       "iki": "2026-12-05",
       "kortele": "IKI kortelė",
-      "pastaba": "Netaikoma prekėms, kurios jau su akcija"
+      "pastaba": "Netaikoma prekėms, kurios jau su akcija",
+      "grupe": "bakaleja"
     },
     {
       "tinklas": "Lidl",
@@ -44,7 +49,8 @@
       "kaina": "-25 %",
       "nuo": "2026-12-05",
       "iki": "2026-12-05",
-      "kortele": "Lidl Plus kuponas"
+      "kortele": "Lidl Plus kuponas",
+      "grupe": "mesa"
     },
     {
       "tinklas": "IKI",
@@ -55,7 +61,8 @@
       "nuo": "2026-12-06",
       "iki": "2026-12-06",
       "kortele": "IKI kortelė",
-      "pastaba": "Netaikoma prekėms, kurios jau su akcija"
+      "pastaba": "Netaikoma prekėms, kurios jau su akcija",
+      "grupe": "bakaleja"
     },
     {
       "tinklas": "Lidl",
@@ -65,7 +72,8 @@
       "kaina": "-25 %",
       "nuo": "2026-12-06",
       "iki": "2026-12-06",
-      "kortele": "Lidl Plus kuponas"
+      "kortele": "Lidl Plus kuponas",
+      "grupe": "bakaleja"
     },
     {
       "tinklas": "Lidl",
@@ -78,7 +86,9 @@
       "nuo": "2026-12-05",
       "iki": "2026-12-06",
       "kortele": "Lidl Plus",
-      "pastaba": "Be Lidl Plus 0,29 €/kg"
+      "pastaba": "Be Lidl Plus 0,29 €/kg",
+      "grupe": "vaisiai",
+      "rusis": "bulvės"
     },
     {
       "tinklas": "Lidl",
@@ -89,7 +99,10 @@
       "sena_kaina": "4,89 €/kg",
       "nuo": "2026-12-05",
       "iki": "2026-12-06",
-      "kortele": "Lidl Plus"
+      "kortele": "Lidl Plus",
+      "grupe": "mesa",
+      "rusis": "vištiena",
+      "palyginimas": "su kaulu"
     },
     {
       "tinklas": "Lidl",
@@ -101,7 +114,8 @@
       "nuo": "2026-12-05",
       "iki": "2026-12-06",
       "kortele": "Lidl Plus",
-      "pastaba": "Plius užstatas už butelį"
+      "pastaba": "Plius užstatas už butelį",
+      "grupe": "gerimai"
     },
     {
       "tinklas": "Lidl",
@@ -110,7 +124,8 @@
       "kaina": "-30 %",
       "nuo": "2026-12-05",
       "iki": "2026-12-06",
-      "kortele": "Lidl Plus"
+      "kortele": "Lidl Plus",
+      "grupe": "pienas"
     },
     {
       "tinklas": "Rimi",
@@ -120,7 +135,8 @@
       "kaina": "iki -50 %",
       "nuo": "2026-12-04",
       "iki": "2026-12-06",
-      "pastaba": "Negalioja Rimi Express"
+      "pastaba": "Negalioja Rimi Express",
+      "grupe": "mesa"
     },
     {
       "tinklas": "Rimi",
@@ -130,7 +146,8 @@
       "nuo": "2026-12-04",
       "iki": "2026-12-06",
       "kortele": "Mano Rimi",
-      "pastaba": "Perkant 2 ir daugiau"
+      "pastaba": "Perkant 2 ir daugiau",
+      "grupe": "saldyti"
     },
     {
       "tinklas": "Rimi",
@@ -140,7 +157,8 @@
       "nuo": "2026-12-04",
       "iki": "2026-12-06",
       "kortele": "Mano Rimi",
-      "pastaba": "Tik Rimi Hyper"
+      "pastaba": "Tik Rimi Hyper",
+      "grupe": "namams"
     },
     {
       "tinklas": "Maxima",
@@ -152,7 +170,8 @@
       "nuo": "2026-12-04",
       "iki": "2026-12-06",
       "kortele": "AČIŪ kortelė",
-      "pastaba": "IKI su kortele 2,49 €/kg"
+      "pastaba": "IKI su kortele 2,49 €/kg",
+      "grupe": "vaisiai"
     },
     {
       "tinklas": "Maxima",
@@ -164,7 +183,9 @@
       "nuo": "2026-12-04",
       "iki": "2026-12-06",
       "kortele": "AČIŪ kortelė",
-      "pastaba": "Maximos EXTRA LINE cukrus be akcijos 0,64 €/kg"
+      "pastaba": "Maximos EXTRA LINE cukrus be akcijos 0,64 €/kg",
+      "grupe": "bakaleja",
+      "rusis": "cukrus"
     },
     {
       "tinklas": "Maxima",
@@ -174,7 +195,8 @@
       "nuo": "2026-12-04",
       "iki": "2026-12-06",
       "kortele": "AČIŪ kortelė",
-      "pastaba": "Perkant 2 ir daugiau"
+      "pastaba": "Perkant 2 ir daugiau",
+      "grupe": "namams"
     },
     {
       "tinklas": "Maxima",
@@ -183,7 +205,8 @@
       "kaina": "-25 %",
       "nuo": "2026-12-04",
       "iki": "2026-12-06",
-      "kortele": "AČIŪ kortelė"
+      "kortele": "AČIŪ kortelė",
+      "grupe": "bakaleja"
     }
   ]
 }

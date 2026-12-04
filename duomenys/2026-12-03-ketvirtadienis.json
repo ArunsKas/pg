@@ -14,7 +14,8 @@
       "nuo": "2026-12-03",
       "iki": "2026-12-03",
       "kortele": "IKI kortelė",
-      "pastaba": "Kitur šią savaitę 1,49 €/kg"
+      "pastaba": "Kitur šią savaitę 1,49 €/kg",
+      "grupe": "vaisiai"
     },
     {
       "tinklas": "Lidl",
@@ -26,7 +27,8 @@
       "vieneto_kaina": "3,98 €/l",
       "nuo": "2026-12-03",
       "iki": "2026-12-03",
-      "kortele": "Lidl Plus kuponas"
+      "kortele": "Lidl Plus kuponas",
+      "grupe": "bakaleja"
     },
     {
       "tinklas": "Maxima",
@@ -38,7 +40,9 @@
       "vieneto_kaina": "0,18 €/vnt.",
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
-      "kortele": "AČIŪ kortelė"
+      "kortele": "AČIŪ kortelė",
+      "grupe": "pienas",
+      "rusis": "kiaušiniai"
     },
     {
       "tinklas": "Maxima",
@@ -50,7 +54,10 @@
       "vieneto_kaina": "7,48 €/kg",
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
-      "kortele": "AČIŪ kortelė"
+      "kortele": "AČIŪ kortelė",
+      "grupe": "mesa",
+      "rusis": "vištiena",
+      "palyginimas": "filė"
     },
     {
       "tinklas": "Maxima",
@@ -62,7 +69,8 @@
       "vieneto_kaina": "3,96 €/kg",
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
-      "kortele": "AČIŪ kortelė"
+      "kortele": "AČIŪ kortelė",
+      "grupe": "vaisiai"
     },
     {
       "tinklas": "Maxima",
@@ -74,7 +82,8 @@
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
       "kortele": "AČIŪ kortelė",
-      "pastaba": "Kaina perkant 2 pakuotes"
+      "pastaba": "Kaina perkant 2 pakuotes",
+      "grupe": "saldyti"
     },
     {
       "tinklas": "IKI",
@@ -85,7 +94,9 @@
       "sena_kaina": "6,49 €",
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
-      "kortele": "IKI kortelė"
+      "kortele": "IKI kortelė",
+      "grupe": "pienas",
+      "rusis": "varškė"
     },
     {
       "tinklas": "IKI",
@@ -95,7 +106,9 @@
       "kaina": "0,99 €/kg",
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
-      "kortele": "IKI kortelė"
+      "kortele": "IKI kortelė",
+      "grupe": "vaisiai",
+      "rusis": "bananai"
     },
     {
       "tinklas": "IKI",
@@ -104,7 +117,8 @@
       "kaina": "-30 %",
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
-      "kortele": "IKI kortelė"
+      "kortele": "IKI kortelė",
+      "grupe": "gerimai"
     },
     {
       "tinklas": "IKI",
@@ -114,7 +128,8 @@
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
       "kortele": "IKI kortelė",
-      "pastaba": "Išskyrus fasuotą, ne visose IKI"
+      "pastaba": "Išskyrus fasuotą, ne visose IKI",
+      "grupe": "mesa"
     },
     {
       "tinklas": "IKI",
@@ -124,7 +139,9 @@
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
       "kortele": "IKI kortelė",
-      "pastaba": "Ne visose IKI"
+      "pastaba": "Ne visose IKI",
+      "grupe": "mesa",
+      "rusis": "kiauliena"
     },
     {
       "tinklas": "Lidl",
@@ -134,7 +151,8 @@
       "kaina": "1,49 €/kg",
       "sena_kaina": "2,29 €",
       "nuo": "2026-12-03",
-      "iki": "2026-12-06"
+      "iki": "2026-12-06",
+      "grupe": "vaisiai"
     },
     {
       "tinklas": "Lidl",
@@ -146,7 +164,9 @@
       "vieneto_kaina": "4,63 €/kg",
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
-      "kortele": "Lidl Plus"
+      "kortele": "Lidl Plus",
+      "grupe": "pienas",
+      "rusis": "sviestas"
     },
     {
       "tinklas": "Lidl",
@@ -158,7 +178,10 @@
       "vieneto_kaina": "4,98 €/kg",
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
-      "kortele": "Lidl Plus"
+      "kortele": "Lidl Plus",
+      "grupe": "mesa",
+      "rusis": "vištiena",
+      "palyginimas": "šlaunelės"
     },
     {
       "tinklas": "Lidl",
@@ -169,7 +192,8 @@
       "sena_kaina": "7,99 €",
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
-      "kortele": "Lidl Plus"
+      "kortele": "Lidl Plus",
+      "grupe": "mesa"
     },
     {
       "tinklas": "IKI",
@@ -178,7 +202,10 @@
       "kaina": "1+1",
       "nuo": "2026-12-04",
       "iki": "2026-12-04",
-      "pastaba": "Abi dėžutės turi būti tos pačios kainos"
+      "pastaba": "Abi dėžutės turi būti tos pačios kainos",
+      "grupe": "gerimai",
+      "rusis": "kava",
+      "palyginimas": "kapsulės"
     },
     {
       "tinklas": "Lidl",
@@ -187,7 +214,8 @@
       "kaina": "-25 %",
       "nuo": "2026-12-04",
       "iki": "2026-12-04",
-      "kortele": "Lidl Plus kuponas"
+      "kortele": "Lidl Plus kuponas",
+      "grupe": "mesa"
     }
   ]
 }

@@ -17,7 +17,8 @@
       "nuo": "2026-11-17",
       "iki": "2026-12-07",
       "kortele": "AČIŪ kortelė",
-      "pastaba": "IKI: 0,37 €/rit."
+      "pastaba": "IKI: 0,37 €/rit.",
+      "grupe": "namams"
     },
     {
       "tinklas": "Lidl",
@@ -28,7 +29,8 @@
       "vieneto_kaina": "0,15 €/skalb.",
       "nuo": "2026-11-30",
       "iki": "2026-12-06",
-      "pastaba": "Maxima: 0,18 €/skalb."
+      "pastaba": "Maxima: 0,18 €/skalb.",
+      "grupe": "namams"
     },
     {
       "tinklas": "Lidl",
@@ -39,7 +41,8 @@
       "vieneto_kaina": "0,19 €/skalb.",
       "nuo": "2026-11-30",
       "iki": "2026-12-06",
-      "pastaba": "IKI: 0,25 €/skalb."
+      "pastaba": "IKI: 0,25 €/skalb.",
+      "grupe": "namams"
     },
     {
       "tinklas": "Lidl",
@@ -50,7 +53,8 @@
       "vieneto_kaina": "0,28 €/vnt.",
       "nuo": "2026-11-30",
       "iki": "2026-12-06",
-      "pastaba": "Maxima: 0,44 €/vnt."
+      "pastaba": "Maxima: 0,44 €/vnt.",
+      "grupe": "namams"
     },
     {
       "tinklas": "Lidl",
@@ -61,7 +65,8 @@
       "vieneto_kaina": "16,14 €/kg",
       "nuo": "2026-11-30",
       "iki": "2026-12-06",
-      "pastaba": "Maxima: 20,70 €/kg"
+      "pastaba": "Maxima: 20,70 €/kg",
+      "grupe": "namams"
     },
     {
       "tinklas": "Rimi",
@@ -74,7 +79,8 @@
       "nuo": "2026-11-17",
       "iki": "2026-12-14",
       "kortele": "Mano Rimi kortelė",
-      "pastaba": "Maxima: 0,24 €/vnt."
+      "pastaba": "Maxima: 0,24 €/vnt.",
+      "grupe": "namams"
     },
     {
       "tinklas": "Aibė",
@@ -85,7 +91,8 @@
       "vieneto_kaina": "4,61 €/kg",
       "nuo": "2026-11-26",
       "iki": "2026-12-15",
-      "pastaba": "Maxima: 5,17 €/kg"
+      "pastaba": "Maxima: 5,17 €/kg",
+      "grupe": "namams"
     },
     {
       "tinklas": "Rimi",
@@ -98,7 +105,8 @@
       "nuo": "2026-12-01",
       "iki": "2026-12-14",
       "kortele": "Mano Rimi kortelė",
-      "pastaba": "Norfa: 6,94 €/kg"
+      "pastaba": "Norfa: 6,94 €/kg",
+      "grupe": "namams"
     },
     {
       "tinklas": "Maxima",
@@ -111,7 +119,8 @@
       "nuo": "2026-12-01",
       "iki": "2026-12-07",
       "kortele": "AČIŪ kortelė",
-      "pastaba": "Lidl: 0,35 €/vnt."
+      "pastaba": "Lidl: 0,35 €/vnt.",
+      "grupe": "namams"
     }
   ]
 }

@@ -15,7 +15,9 @@
       "vieneto_kaina": "0,58 €/l",
       "nuo": "2026-12-01",
       "iki": "2026-12-07",
-      "pastaba": "Kitur: Norfa 0,69 €/l"
+      "pastaba": "Kitur: Norfa 0,69 €/l",
+      "grupe": "pienas",
+      "rusis": "pienas"
     },
     {
       "tinklas": "Maxima",
@@ -27,7 +29,9 @@
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
       "kortele": "AČIŪ kortelė",
-      "pastaba": "Kitur: IKI 0,24 €/vnt."
+      "pastaba": "Kitur: IKI 0,24 €/vnt.",
+      "grupe": "pienas",
+      "rusis": "kiaušiniai"
     },
     {
       "tinklas": "Lidl",
@@ -39,7 +43,9 @@
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
       "kortele": "Lidl Plus",
-      "pastaba": "Kitur: Maxima 5,22 €/kg"
+      "pastaba": "Kitur: Maxima 5,22 €/kg",
+      "grupe": "pienas",
+      "rusis": "sviestas"
     },
     {
       "tinklas": "IKI",
@@ -51,7 +57,9 @@
       "nuo": "2026-12-03",
       "iki": "2026-12-06",
       "kortele": "IKI kortelė",
-      "pastaba": "Kitur: Norfa 3,73 €/kg"
+      "pastaba": "Kitur: Norfa 3,73 €/kg",
+      "grupe": "pienas",
+      "rusis": "varškė"
     },
     {
       "tinklas": "Maxima",
@@ -62,7 +70,9 @@
       "vieneto_kaina": "2,48 €/kg",
       "nuo": "2026-12-01",
       "iki": "2026-12-07",
-      "pastaba": "Kitur: Norfa 3,09 €/kg"
+      "pastaba": "Kitur: Norfa 3,09 €/kg",
+      "grupe": "pienas",
+      "rusis": "grietinė"
     },
     {
       "tinklas": "IKI",
@@ -74,7 +84,10 @@
       "nuo": "2026-11-30",
       "iki": "2026-12-06",
       "kortele": "IKI kortelė",
-      "pastaba": "Kitur: Maxima 2,49 €/kg"
+      "pastaba": "Kitur: Maxima 2,49 €/kg",
+      "grupe": "mesa",
+      "rusis": "vištiena",
+      "palyginimas": "su kaulu"
     },
     {
       "tinklas": "Norfa",
@@ -85,7 +98,8 @@
       "vieneto_kaina": "2,07 €/kg",
       "nuo": "2026-11-26",
       "iki": "2026-12-09",
-      "pastaba": "Kitur: Aibė 2,49 €/kg"
+      "pastaba": "Kitur: Aibė 2,49 €/kg",
+      "grupe": "mesa"
     },
     {
       "tinklas": "Lidl",
@@ -97,7 +111,9 @@
       "nuo": "2026-12-05",
       "iki": "2026-12-06",
       "kortele": "Lidl Plus",
-      "pastaba": "Kitur: Maxima 0,24 €/kg"
+      "pastaba": "Kitur: Maxima 0,24 €/kg",
+      "grupe": "vaisiai",
+      "rusis": "bulvės"
     },
     {
       "tinklas": "Maxima",
@@ -109,7 +125,8 @@
       "nuo": "2026-12-01",
       "iki": "2026-12-07",
       "kortele": "AČIŪ kortelė",
-      "pastaba": "Kitur: Lidl 1,39 €/kg"
+      "pastaba": "Kitur: Lidl 1,39 €/kg",
+      "grupe": "vaisiai"
     },
     {
       "tinklas": "Maxima",
@@ -120,7 +137,8 @@
       "vieneto_kaina": "0,88 €/kg",
       "nuo": "2026-12-01",
       "iki": "2026-12-07",
-      "pastaba": "Kitur: Aibė 0,98 €/kg"
+      "pastaba": "Kitur: Aibė 0,98 €/kg",
+      "grupe": "bakaleja"
     },
     {
       "tinklas": "Aibė",
@@ -132,7 +150,9 @@
       "nuo": "2026-11-26",
       "iki": "2026-12-15",
       "kortele": "JUMS kortelė",
-      "pastaba": "Kitur: Maxima 0,74 €/kg"
+      "pastaba": "Kitur: Maxima 0,74 €/kg",
+      "grupe": "bakaleja",
+      "rusis": "miltai"
     },
     {
       "tinklas": "Aibė",
@@ -143,7 +163,10 @@
       "vieneto_kaina": "9,96 €/kg",
       "nuo": "2026-11-26",
       "iki": "2026-12-15",
-      "pastaba": "Kitur: Norfa 10,98 €/kg"
+      "pastaba": "Kitur: Norfa 10,98 €/kg",
+      "grupe": "gerimai",
+      "rusis": "kava",
+      "palyginimas": "malta"
     }
   ]
 }

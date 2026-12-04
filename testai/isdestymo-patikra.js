@@ -29,7 +29,7 @@ async function pripildyti(browser, base, now, slug) {
   // brangi prekė, kad sumos būtų trimženklės
   if (s.list && s.list[0]) { s.list[0].p = {...s.list[0].p, kaina: '129,99 €', sena_kaina: '189,99 €'}; }
   if (s.list && s.list[1]) s.list[1].done = true;
-  s.fav = [{id: 'f-' + rnd(), label: 'Kava', w: ['kava'], t: 1}, {id: 'f-' + rnd(), label: 'ROKIŠKIO sviestas', w: ['rokiškio', 'sviestas'], x: [{k: 'pct', v: 82}], t: 2}];
+  s.fav = [{id: 'f-' + rnd(), label: 'Pienas', r: 'pienas', w: [], t: 3}, {id: 'f-' + rnd(), label: 'Vištiena', r: 'vištiena', w: [], t: 4}, {id: 'f-' + rnd(), label: 'Kava', w: ['kava'], t: 1}, {id: 'f-' + rnd(), label: 'ROKIŠKIO sviestas', w: ['rokiškio', 'sviestas'], x: [{k: 'pct', v: 82}], t: 2}];
   await ctx.close();
   return s;
 }
@@ -40,6 +40,7 @@ function puslapiai(slug) {
     ['/', null], ['/?s=visos', null], ['/?s=' + slug, null],
     ['/nauja/', null], ['/nauja/#s-' + slug, null], ['/nauja/#s-' + slug, 'list'], ['/nauja/#s-visos', 'list'],
     ['/nauja/#mano', null], ['/nauja/#megst', null], ['/nauja/#paslepta', null], ['/nauja/#s-' + slug, 'sheet'],
+    ['/grupes/', null], ['/grupes/#g-mesa', null], ['/grupes/#g-pienas', null], ['/grupes/#megst', null], ['/grupes/#megst', 'daz'], ['/grupes/#s-visos', 'list'],
     ['/eiga/', null], ['/eiga/#s-' + slug, null], ['/eiga/#s-' + slug, 'list'],
     ['/eiga/#mano', null], ['/eiga/#perku', null], ['/eiga/#perku', 'baigta'], ['/eiga/#megst', null], ['/eiga/#paslepta', null],
   ];
@@ -57,11 +58,13 @@ async function patikrinti(browser, base, now, slug) {
       await p.goto(base + url); await p.waitForTimeout(250);
       if (mode === 'list' && await p.locator('.seg button[data-v=list]').count()) { await p.click('.seg button[data-v=list]'); await p.waitForTimeout(150); }
       if (mode === 'sheet') { await p.click('.seg button[data-v=list]'); await p.waitForSelector('.row'); await p.locator('.row [data-a=fav]').first().click(); await p.waitForSelector('#sheet .opt'); }
+      if (mode === 'daz' && await p.locator('#daz-edit').count()) { await p.click('#daz-edit'); await p.waitForTimeout(100); }
       if (mode === 'baigta') {
         for (let k = 0; k < 30; k++) { const r = await p.$('.buy:not(.in)'); if (!r) break; await r.click(); await p.waitForTimeout(40); }
       }
       const r = await p.evaluate(isdestymas);
       for (const x of r) bedos.push(`${w}px ${url}${mode ? ' (' + mode + ')' : ''}: ${x}`);
+      if (mode === 'daz' && await p.locator('#daz-edit').count()) { await p.click('#daz-edit'); await p.waitForTimeout(100); }
       if (mode === 'baigta') { // atstatome būseną kitiems puslapiams
         await p.evaluate(s => localStorage.setItem('pg2', s), JSON.stringify(state));
       }

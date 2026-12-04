@@ -15,7 +15,9 @@
       "nuo": "2026-12-05",
       "iki": "2026-12-06",
       "kortele": "Lidl Plus",
-      "pastaba": "Be kortelės 0,29 €/kg"
+      "pastaba": "Be kortelės 0,29 €/kg",
+      "grupe": "vaisiai",
+      "rusis": "bulvės"
     },
     {
       "tinklas": "IKI",
@@ -26,7 +28,9 @@
       "sena_kaina": "2,69 €",
       "nuo": "2026-11-30",
       "iki": "2026-12-06",
-      "kortele": "IKI kortelė"
+      "kortele": "IKI kortelė",
+      "grupe": "pienas",
+      "rusis": "sviestas"
     },
     {
       "tinklas": "IKI",
@@ -37,7 +41,10 @@
       "sena_kaina": "29,29 €",
       "nuo": "2026-11-30",
       "iki": "2026-12-06",
-      "kortele": "IKI kortelė"
+      "kortele": "IKI kortelė",
+      "grupe": "gerimai",
+      "rusis": "kava",
+      "palyginimas": "pupelės"
     },
     {
       "tinklas": "Norfa",
@@ -47,7 +54,8 @@
       "kaina": "2,59 €/kg",
       "sena_kaina": "5,25 €",
       "nuo": "2026-11-26",
-      "iki": "2026-12-09"
+      "iki": "2026-12-09",
+      "grupe": "mesa"
     },
     {
       "tinklas": "Lidl",
@@ -57,7 +65,8 @@
       "kaina": "0,99 €",
       "sena_kaina": "1,99 €",
       "nuo": "2026-11-30",
-      "iki": "2026-12-06"
+      "iki": "2026-12-06",
+      "grupe": "vaisiai"
     },
     {
       "tinklas": "IKI",
@@ -68,7 +77,8 @@
       "sena_kaina": "1,49 €",
       "nuo": "2026-11-30",
       "iki": "2026-12-06",
-      "kortele": "IKI kortelė"
+      "kortele": "IKI kortelė",
+      "grupe": "bakaleja"
     },
     {
       "tinklas": "Norfa",
@@ -78,7 +88,9 @@
       "kaina": "0,49 €",
       "sena_kaina": "0,89 €",
       "nuo": "2026-11-26",
-      "iki": "2026-12-09"
+      "iki": "2026-12-09",
+      "grupe": "bakaleja",
+      "rusis": "duona"
     },
     {
       "tinklas": "Norfa",
@@ -88,7 +100,8 @@
       "kaina": "4,39 €",
       "sena_kaina": "7,99 €",
       "nuo": "2026-11-26",
-      "iki": "2026-12-09"
+      "iki": "2026-12-09",
+      "grupe": "saldyti"
     }
   ]
 }

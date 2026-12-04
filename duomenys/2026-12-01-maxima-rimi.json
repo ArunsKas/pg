@@ -15,7 +15,9 @@
       "vieneto_kaina": "6,95 €/kg",
       "nuo": "2026-12-01",
       "iki": "2026-12-07",
-      "kortele": "Mano Rimi kortelė"
+      "kortele": "Mano Rimi kortelė",
+      "grupe": "pienas",
+      "rusis": "sviestas"
     },
     {
       "tinklas": "Rimi",
@@ -27,7 +29,8 @@
       "vieneto_kaina": "4,67 €/l",
       "nuo": "2026-12-01",
       "iki": "2026-12-07",
-      "kortele": "Mano Rimi kortelė"
+      "kortele": "Mano Rimi kortelė",
+      "grupe": "bakaleja"
     },
     {
       "tinklas": "Rimi",
@@ -38,7 +41,8 @@
       "sena_kaina": "4,29 €",
       "vieneto_kaina": "4,86 €/kg",
       "nuo": "2026-12-01",
-      "iki": "2026-12-07"
+      "iki": "2026-12-07",
+      "grupe": "mesa"
     },
     {
       "tinklas": "Rimi",
@@ -49,7 +53,10 @@
       "sena_kaina": "5,49 €",
       "vieneto_kaina": "6,98 €/kg",
       "nuo": "2026-12-01",
-      "iki": "2026-12-07"
+      "iki": "2026-12-07",
+      "grupe": "mesa",
+      "rusis": "vištiena",
+      "palyginimas": "filė"
     },
     {
       "tinklas": "Maxima",
@@ -61,7 +68,9 @@
       "vieneto_kaina": "0,74 €/kg",
       "nuo": "2026-12-01",
       "iki": "2026-12-07",
-      "kortele": "AČIŪ kortelė"
+      "kortele": "AČIŪ kortelė",
+      "grupe": "bakaleja",
+      "rusis": "miltai"
     },
     {
       "tinklas": "Maxima",
@@ -73,7 +82,8 @@
       "nuo": "2026-12-01",
       "iki": "2026-12-07",
       "kortele": "AČIŪ kortelė",
-      "pastaba": "Kaina už 2 vnt."
+      "pastaba": "Kaina už 2 vnt.",
+      "grupe": "bakaleja"
     },
     {
       "tinklas": "Maxima",
@@ -85,7 +95,9 @@
       "nuo": "2026-12-01",
       "iki": "2026-12-07",
       "kortele": "AČIŪ kortelė",
-      "pastaba": "Kitur: Rimi – 0,49 €/kg"
+      "pastaba": "Kitur: Rimi – 0,49 €/kg",
+      "grupe": "vaisiai",
+      "rusis": "bulvės"
     },
     {
       "tinklas": "Maxima",
@@ -97,7 +109,8 @@
       "nuo": "2026-12-01",
       "iki": "2026-12-07",
       "kortele": "AČIŪ kortelė",
-      "pastaba": "Kitur: Rimi – 1,39 €/kg"
+      "pastaba": "Kitur: Rimi – 1,39 €/kg",
+      "grupe": "vaisiai"
     }
   ]
 }

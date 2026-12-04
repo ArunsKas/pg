@@ -121,3 +121,13 @@ Paleisti savo kompiuteryje: `npm install`, `npx playwright install chromium`, ta
 Testai tikrina: ar duomenų failai teisingi; ar abu puslapiai (/ ir /nauja/) atsidaro telefono ekrane be klaidų; braukimą pirštu ir jo spalvas (dešinėn žalia, kairėn raudona); paiešką ir pigiausios prekės vietą; „Baigiasi šiandien“; mano sąrašą, savus įrašus ir Keep tekstą; trumpą ir seną sąrašo nuorodą; paslėptų prekių grąžinimą; senų varnelių perkėlimą; ar niekas neišlenda už siauro telefono ekrano.
 
 Pakeitus `stilius.css` ar `programa.js`, `index.html` faile padidink versiją `?v=...`, kad telefonai iškart gautų naują failą.
+
+## Maketas /grupes/ (prekių grupės ir „Ką perki dažnai“)
+
+Bandomoji versija adresu prekiugidas.lt/grupes/ (/nauja/ nekeičiama). Prekėms sąrašų failuose įrašomi laukai:
+
+- `grupe` (būtina naujiems sąrašams): `pienas`, `mesa`, `vaisiai`, `bakaleja`, `gerimai`, `saldyti`, `namams`.
+- `rusis` (tik pagrindinėms prekėms): pienas, kiaušiniai, sviestas, varškė, grietinė, sūris, duona, vištiena, kiauliena, malta mėsa, bulvės, bananai, kava, cukrus, miltai.
+- `palyginimas` (nebūtina): kai tos pačios rūšies prekės nepalyginamos, pvz. vištiena `filė` / `su kaulu` / `šlaunelės`, kava `pupelės` / `malta` / `kapsulės`.
+
+`python3 tikrinti.py` praneša apie nežinomas reikšmes (klaida) ir apie pamirštą grupę, galimą rūšį ar tą pačią akciją, užrašytą skirtingai (įspėjimas).
