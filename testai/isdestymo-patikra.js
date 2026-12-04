@@ -41,6 +41,8 @@ function puslapiai(slug) {
     ['/nauja/', null], ['/nauja/#s-' + slug, null], ['/nauja/#s-' + slug, 'list'], ['/nauja/#s-visos', 'list'],
     ['/nauja/#mano', null], ['/nauja/#megst', null], ['/nauja/#paslepta', null], ['/nauja/#s-' + slug, 'sheet'],
     ['/grupes/', null], ['/grupes/#g-mesa', null], ['/grupes/#g-pienas', null], ['/grupes/#megst', null], ['/grupes/#megst', 'daz'], ['/grupes/#s-visos', 'list'],
+    ['/bandymas/', null], ['/bandymas/#g-mesa', null], ['/bandymas/#megst', null], ['/bandymas/#megst', 'daz'], ['/bandymas/#s-' + slug, 'list'],
+    ['/bandymas/#mano', null], ['/bandymas/#perku', null], ['/bandymas/#perku', 'baigta'], ['/bandymas/#paslepta', null],
     ['/eiga/', null], ['/eiga/#s-' + slug, null], ['/eiga/#s-' + slug, 'list'],
     ['/eiga/#mano', null], ['/eiga/#perku', null], ['/eiga/#perku', 'baigta'], ['/eiga/#megst', null], ['/eiga/#paslepta', null],
   ];
