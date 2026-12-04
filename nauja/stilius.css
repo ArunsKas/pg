@@ -214,3 +214,13 @@ nav.tabs a{font-size:11.5px}
 .chipx[aria-pressed=true]::before{content:"✓ "}
 .sheet-acts{display:flex;gap:10px;margin-top:6px}
 .sheet-acts .btn{flex:1}
+
+/* Siauri telefonai: niekas neišlenda ir neužlipa */
+.row .mid{min-width:0}
+.row .top{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-start}
+.row .top .nm{flex:1 1 150px;min-width:0}
+.row .top .pr{margin-left:auto}
+.row .nm,.bn b,.card .nm{overflow-wrap:break-word;min-width:0}
+@media (max-width:380px){header .soc.handle{font-size:0;gap:0}.brand{letter-spacing:.1em}}
+.share{flex-wrap:wrap}.share .btn{flex:1 1 auto;min-width:min-content}.share .btn:first-child{flex-grow:2}
+@media (max-width:360px){nav.tabs a{font-size:11px;text-align:center;line-height:1.15}}

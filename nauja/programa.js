@@ -432,7 +432,7 @@ function rowHtml(p, mode, extra) {
     : mode === 'mano' ? `<button class="ib x" data-a="del" aria-label="Išimti">${ICON.x}</button>` : '';
   const under = mode === 'hid' || mode === 'view' ? '' : `<div class="under r">${mode === 'set' ? '+ PIRKSIU' : '✓ NUPIRKTA'}</div><div class="under l">${mode === 'set' ? 'NEREIKIA ✕' : 'IŠIMTI ✕'}</div>`;
   const body = p.own ? `<div class="mid"><div class="nm">${esc(p.txt)}</div></div>`
-    : `<div class="mid"><div class="top" style="display:flex;gap:10px"><div class="nm" style="flex:1">${esc(p.preke)}${p.kiekis && !fold(p.preke).includes(fold(p.kiekis)) ? ` <i>${esc(p.kiekis)}</i>` : ''}</div>
+    : `<div class="mid"><div class="top"><div class="nm">${esc(p.preke)}${p.kiekis && !fold(p.preke).includes(fold(p.kiekis)) ? ` <i>${esc(p.kiekis)}</i>` : ''}</div>
       <div class="pr"><b>${esc(p.kaina)}</b>${p.sena_kaina ? `<s>${esc(p.sena_kaina)}</s>` : ''}${x.unit ? `<span>${esc(x.unit)}</span>` : ''}</div>${heart}</div>
       <div class="tags">${x.fresh ? '<span class="fresh">Nauja</span>' : ''}${x.best ? '<span class="best">Pigiausia</span>' : ''}${mode === 'mano' || mode === 'view' ? '' : `<span class="ch">${dotHtml(p.tinklas)}${esc(p.tinklas)}</span>`}${tagsHtml(p)}</div></div>`;
   return `<div class="row${on && mode === 'set' ? ' on' : ''}${x.done ? ' bought' : ''}${!p.own && p.iki < today ? ' gone' : ''}" data-id="${esc(p.id)}">${under}<div class="in">${left}${body}${right}</div></div>`;
@@ -483,7 +483,7 @@ function mano() {
     <div class="list">${html || `<div class="empty"><b>Sąrašas tuščias</b>Atsidaryk <a href="#">akcijas</a> ir braukyk prekes į dešinę. Arba įrašyk savo prekę viršuje.</div>`}</div>
     ${total ? `<button class="btn main wide" id="b-link">Siųsti sąrašą kitam</button>
     <p class="small" style="margin-top:8px">Nusiųsk nuorodą per Messenger ar Viber. Atsidarius ją kitame telefone, matysis tos pačios prekės.</p>
-    <div class="share"><button class="btn" id="b-share" style="flex:1">Išsaugoti telefone</button><button class="btn" id="b-copy">Kopijuoti</button></div>` : ''}
+    <div class="share"><button class="btn" id="b-share">Išsaugoti telefone</button><button class="btn" id="b-copy">Kopijuoti</button></div>` : ''}
     ${bought ? '<button class="more" id="b-clear">Išimti nupirktas</button>' : ''}
     <p class="small">Sąrašas saugomas tik šiame telefone ir šioje naršyklėje. Kad nedingtų, įsidėk prekiugidas.lt į telefono pradžios ekraną (naršyklės meniu → „Pridėti prie pradžios ekrano“).</p>`;
   const find = id => S.list.find(x => x.id === id) || S.own.find(x => x.id === id);

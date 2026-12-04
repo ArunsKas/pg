@@ -6,6 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const {chromium, devices} = require('playwright');
+const {patikrinti, PLOCIAI} = require('./isdestymo-patikra');
 
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png'};
@@ -316,6 +317,12 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     { const n = (await store(p)).fav.length; expect(n === 1, 'nebesekti neveikia, liko ' + n); }
     await noScroll(p); expect(!p.errors.length, p.errors.join('; '));
     await p.context().close();
+  });
+
+  await test(`Telefono ekrane niekas neišlenda ir neužlipa (${PLOCIAI.join(', ')} px; /, /nauja/, /eiga/)`, async () => {
+    const bedos = await patikrinti(browser, base, now, slug);
+    if (bedos.length) console.log('      ' + bedos.join('\n      '));
+    expect(!bedos.length, bedos.length + ' bėdos (sąrašas aukščiau)');
   });
 
   await test('Konsolėje nėra klaidų', async () => expect(!page.errors.length, page.errors.join('; ')));

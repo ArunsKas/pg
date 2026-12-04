@@ -453,7 +453,7 @@ function rowHtml(p, mode, extra) {
     : mode === 'mano' ? `<button class="ib x" data-a="del" aria-label="Išimti">${ICON.x}</button>` : '';
   const under = mode === 'hid' || mode === 'view' ? '' : `<div class="under r">${mode === 'set' ? '+ PIRKSIU' : '✓ NUPIRKTA'}</div><div class="under l">${mode === 'set' ? 'NEREIKIA ✕' : 'IŠIMTI ✕'}</div>`;
   const body = p.own ? `<div class="mid"><div class="nm">${esc(p.txt)}</div></div>`
-    : `<div class="mid"><div class="top" style="display:flex;gap:10px"><div class="nm" style="flex:1">${esc(p.preke)}${p.kiekis && !fold(p.preke).includes(fold(p.kiekis)) ? ` <i>${esc(p.kiekis)}</i>` : ''}</div>
+    : `<div class="mid"><div class="top"><div class="nm">${esc(p.preke)}${p.kiekis && !fold(p.preke).includes(fold(p.kiekis)) ? ` <i>${esc(p.kiekis)}</i>` : ''}</div>
       <div class="pr"><b>${esc(p.kaina)}</b>${p.sena_kaina ? `<s>${esc(p.sena_kaina)}</s>` : ''}${x.unit ? `<span>${esc(x.unit)}</span>` : ''}</div>${heart}</div>
       <div class="tags">${x.fresh ? '<span class="fresh">Nauja</span>' : ''}${x.best ? '<span class="best">Pigiausia</span>' : ''}${mode === 'mano' || mode === 'view' ? '' : `<span class="ch">${dotHtml(p.tinklas)}${esc(p.tinklas)}</span>`}${tagsHtml(p)}</div></div>`;
   return `<div class="row${on && mode === 'set' ? ' on' : ''}${x.done ? ' bought' : ''}${!p.own && p.iki < today ? ' gone' : ''}" data-id="${esc(p.id)}">${under}<div class="in">${left}${body}${right}</div></div>`;
@@ -504,12 +504,12 @@ function mano() {
   if (own.length) html += `<div class="grp shop">${ICON.pen}<b>Bet kurioje parduotuvėje</b><span>${own.length}</span></div>` + own.map(p => rowHtml(p, 'mano', {done: p.done})).join('');
   const total = items.length + own.length, bought = items.concat(own).filter(p => p.done).length, m = sums(items);
   view.innerHTML = steps(2) + `<h1 style="margin-top:18px">Planas</h1>
-    ${total ? `<div class="sum"><div><small>Iš viso</small><b>${m.sum ? 'apie ' + money(m.sum) : '–'}</b></div><div><small>Sutaupysi</small><b class="g">${m.save ? 'apie ' + money(m.save) : '–'}</b></div><div><small>Parduotuvės</small><b>${shops.length}${own.length && !shops.length ? '' : ''}</b></div></div>
+    ${total ? `<div class="sum"><div><small>Iš viso, apie</small><b>${m.sum ? money(m.sum) : '–'}</b></div><div><small>Sutaupysi apie</small><b class="g">${m.save ? money(m.save) : '–'}</b></div><div><small>Parduotuvės</small><b>${shops.length}${own.length && !shops.length ? '' : ''}</b></div></div>
     ${m.unknown ? `<p class="small" style="margin-top:8px">${m.unknown} ${plural(m.unknown, 'prekės', 'prekių', 'prekių')} su nuolaida procentais ar už kg į sumą neįskaičiuotos.</p>` : ''}` : '<p class="intro">Kol kas tuščia.</p>'}
     <form class="add" id="add"><input id="own-txt" placeholder="Pridėk savo, pvz. duona" maxlength="80" autocomplete="off" aria-label="Savas įrašas"><button class="btn main">Pridėti</button></form>
     <div class="list">${html || `<div class="empty"><b>Sąrašas tuščias</b>Atsidaryk <a href="#">akcijas</a> ir braukyk prekes į dešinę. Arba įrašyk savo prekę viršuje.</div>`}</div>
     ${total ? `<a class="btn main wide go" href="#perku">Einu apsipirkti →</a>
-    <div class="share"><button class="btn" id="b-link" style="flex:1">Siųsti kitam</button><button class="btn" id="b-share">Į Keep</button><button class="btn" id="b-copy">Kopijuoti</button></div>` : ''}
+    <div class="share"><button class="btn" id="b-link">Siųsti kitam</button><button class="btn" id="b-share">Į Keep</button><button class="btn" id="b-copy">Kopijuoti</button></div>` : ''}
     ${bought ? '<button class="more" id="b-clear">Išimti nupirktas</button>' : ''}
     <p class="small">Sąrašas saugomas tik šiame telefone ir šioje naršyklėje. Kad nedingtų, įsidėk prekiugidas.lt į telefono pradžios ekraną (naršyklės meniu → „Pridėti prie pradžios ekrano“).</p>`;
   const find = id => S.list.find(x => x.id === id) || S.own.find(x => x.id === id);

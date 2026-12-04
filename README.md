@@ -114,6 +114,8 @@ Adresai: `/nauja/` (rinkiniai), `/nauja/#s-<sąrašas>` arba `/nauja/?s=<sąraš
 
 Po kiekvieno įkėlimo į GitHub testai pasileidžia patys (skirtukas **Actions** → „Testai“). Jei kas nors sugenda, ten matysis raudonas kryželis ir klaidos aprašymas.
 
+Išdėstymo patikra (`testai/isdestymas.js`, `testai/isdestymo-patikra.js`): visi puslapiai (/, /nauja/, /eiga/) tikrinami 320, 360, 390 ir 414 px pločio ekrane. Testas nepraeina, jei tekstas ar mygtukas išlenda iš savo rėmelio ar už ekrano, arba užlipa ant kito teksto.
+
 Paleisti savo kompiuteryje: `npm install`, `npx playwright install chromium`, tada `npm test`.
 
 Testai tikrina: ar duomenų failai teisingi; ar abu puslapiai (/ ir /nauja/) atsidaro telefono ekrane be klaidų; braukimą pirštu ir jo spalvas (dešinėn žalia, kairėn raudona); paiešką ir pigiausios prekės vietą; „Baigiasi šiandien“; mano sąrašą, savus įrašus ir Keep tekstą; trumpą ir seną sąrašo nuorodą; paslėptų prekių grąžinimą; senų varnelių perkėlimą; ar niekas neišlenda už siauro telefono ekrano.
