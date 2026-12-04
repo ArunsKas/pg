@@ -297,7 +297,7 @@ function setView(slug) {
           ${p.vieneto_kaina ? `<div class="unit">${esc(p.vieneto_kaina)}</div>` : ''}
           <div class="tags">${tagsHtml(p)}</div>
           ${p.pastaba ? `<div class="note">${esc(p.pastaba)}</div>` : ''}
-          <span class="stamp add">Į SĄRAŠĄ</span><span class="stamp hide">NEDOMINA</span>
+          <span class="stamp add">PIRKSIU</span><span class="stamp hide">NEREIKIA</span>
         </article></div>
         <div class="acts"><button class="act no" id="b-no" aria-label="Nedomina">${ICON.x}Nedomina</button>
           <button class="act undo" id="b-undo" aria-label="Atšaukti" ${last ? '' : 'disabled'}>${ICON.undo}</button>
@@ -330,7 +330,7 @@ function rowHtml(p, mode, extra) {
     : mode === 'mano' ? `<button class="cb" data-a="done" aria-label="Nupirkta">${ICON.check}</button>` : '';
   const right = mode === 'hid' ? '<button class="btn" data-a="unhide">Grąžinti</button>'
     : mode === 'mano' ? `<button class="ib x" data-a="del" aria-label="Išimti">${ICON.x}</button>` : '';
-  const under = mode === 'hid' || mode === 'view' ? '' : `<div class="under r">${mode === 'set' ? 'Į SĄRAŠĄ' : 'NUPIRKTA'}</div><div class="under l">${mode === 'set' ? 'NEDOMINA' : 'IŠIMTI'}</div>`;
+  const under = mode === 'hid' || mode === 'view' ? '' : `<div class="under r">${mode === 'set' ? '+ PIRKSIU' : '✓ NUPIRKTA'}</div><div class="under l">${mode === 'set' ? 'NEREIKIA ✕' : 'IŠIMTI ✕'}</div>`;
   const body = p.own ? `<div class="mid"><div class="nm">${esc(p.txt)}</div></div>`
     : `<div class="mid"><div class="top" style="display:flex;gap:10px"><div class="nm" style="flex:1">${esc(p.preke)}${p.kiekis && !fold(p.preke).includes(fold(p.kiekis)) ? ` <i>${esc(p.kiekis)}</i>` : ''}</div>
       <div class="pr"><b>${esc(p.kaina)}</b>${p.sena_kaina ? `<s>${esc(p.sena_kaina)}</s>` : ''}${x.unit ? `<span>${esc(x.unit)}</span>` : ''}</div></div>
@@ -342,6 +342,7 @@ function bindRows(get, h, pool, root) {
     const p = pool.find(q => q.id === r.dataset.id); if (!p) return;
     const inner = r.querySelector('.in');
     if (h.right || h.left) swipe(inner, {
+      onMove: f => { r.classList.toggle('dr', f > 0); r.classList.toggle('dl', f < 0); },
       onRight: () => { h.right && h.right(p); h.redraw(); },
       onLeft: () => { h.left && h.left(p); h.redraw(); },
     });

@@ -151,3 +151,7 @@ a.more{text-align:center;width:max-content}
 .soc{display:inline-flex;align-items:center;gap:5px;font-weight:800;white-space:nowrap;vertical-align:-3px}
 .soc svg{width:20px;height:20px;flex:none}
 footer .soc svg{width:17px;height:17px}
+
+/* braukiant eilutę matosi tik tos krypties spalva: dešinėn žalia, kairėn raudona */
+.row .under{visibility:hidden}
+.row.dr .under.r,.row.dl .under.l{visibility:visible}
