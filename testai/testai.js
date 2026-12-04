@@ -230,8 +230,53 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     const ctx = await browser.newContext({viewport: {width: 360, height: 740}, isMobile: true, hasTouch: true});
     await ctx.route(/goatcounter|zgo\.at|fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); await p.clock.setFixedTime(now);
-    for (const h of ['', '#s-' + slug, '#mano', '#paslepta']) { await p.goto(base + '/nauja/' + h); await p.waitForTimeout(300); await noScroll(p); }
+    for (const h of ['', '#s-' + slug, '#megst', '#mano', '#paslepta']) { await p.goto(base + '/nauja/' + h); await p.waitForTimeout(300); await noScroll(p); }
     await ctx.close();
+  });
+
+  await test('Mėgstamos: žodžių atitikimas (kava → kavos, pienas ≠ pieniškos)', async () => {
+    await page.goto(base + '/nauja/'); await page.waitForSelector('.set');
+    const r = await page.evaluate(() => {
+      const {ruleHit} = window.pgMegst, R = w => ({w});
+      return {
+        kava: ruleHit(R(['kava']), {preke: 'JACOBS KRONUNG malta kava'}) && ruleHit(R(['kava']), {preke: 'Kavos kapsulės'}),
+        sviestas: ruleHit(R(['sviestas']), {preke: 'ROKIŠKIO sviesto gabalėlis'}),
+        pienas: !ruleHit(R(['pienas']), {preke: 'KREKENAVOS pieniškos dešrelės'}) && !ruleHit(R(['pienas']), {preke: 'CIF valomasis pienelis'}) && ruleHit(R(['pienas']), {preke: 'Pienas FARM MILK 2,5 %'}),
+        prekeTiksli: ruleHit(R(['pilos', 'sviestas']), {preke: 'PILOS sviestas Extra 82 %, 200 g'}) && !ruleHit(R(['pilos', 'sviestas']), {preke: 'ROKIŠKIO sviestas'}),
+        pasirinkimai: JSON.stringify(window.pgMegst.favOptions({preke: 'PILOS Sviestas Extra 82 %', trumpai: 'Sviestas Pilos'}).map(o => o.w)) === '[["pilos","sviestas"],["sviestas"]]',
+        dviZodziai: window.pgMegst.favOptions({preke: 'SOLEVITA 100 % apelsinų sultys', trumpai: 'Apelsinų sultys Solevita 1 l'}).some(o => o.w.join(' ') === 'apelsinu sultys'),
+      };
+    });
+    for (const [k, v] of Object.entries(r)) expect(v, 'neatitiko: ' + k);
+  });
+
+  await test('Mėgstamos: širdutė prie prekės, skirtukas ir „Tavo mėgstamos akcijose“', async () => {
+    const p = await newPage();
+    await p.goto(base + '/nauja/#s-' + slug); await p.waitForSelector('.seg');
+    await p.click('.seg button[data-v=list]'); await p.waitForSelector('.row');
+    await p.locator('.row [data-a=fav]').first().click(); await p.waitForSelector('#sheet .opt');
+    await p.locator('#sheet .opt').last().click(); await p.waitForTimeout(150);
+    let s = await store(p);
+    expect(s.fav.length === 1, 'mėgstama neišsaugota');
+    expect(await p.locator('.row .heart.on').count() >= 1, 'širdutė neužsidegė');
+    await p.goto(base + '/nauja/#megst'); await p.waitForSelector('#fav-add');
+    await p.fill('#fav-txt', 'kava'); await p.click('#fav-add button'); await p.waitForTimeout(150);
+    s = await store(p);
+    expect(s.fav.length === 2 && s.fav.some(r => r.w[0] === 'kava'), 'žodis neišsaugotas');
+    const want = all.some(x => x.iki >= day && /kav/i.test(x.preke + ' ' + (x.trumpai || '')));
+    if (want) expect(await p.locator('.row').count() > 0, 'nerodo akcijų su kava');
+    // nauja savaitė: kai akcija dar nematyta, pradžioje rodoma su žyme „Nauja“ ir skaičiumi skirtuke
+    await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('pg2')); s.favSeen = []; localStorage.setItem('pg2', JSON.stringify(s)); });
+    await p.goto(base + '/nauja/'); await p.reload(); await p.waitForSelector('.set');
+    expect(await p.locator('#favs .row').count() > 0, 'pradžioje nerodo mėgstamų');
+    expect(await p.locator('#favs .fresh').count() > 0, 'nėra žymės „Nauja“');
+    expect(!(await p.locator('#n-fav').isHidden()), 'skirtuke nėra skaičiaus');
+    await p.goto(base + '/nauja/#megst'); await p.waitForTimeout(200);
+    expect(await p.locator('#n-fav').isHidden(), 'aplankius skaičius nedingo');
+    await p.locator('[data-del]').first().click(); await p.waitForTimeout(100);
+    { const n = (await store(p)).fav.length; expect(n === 1, 'nebesekti neveikia, liko ' + n); }
+    await noScroll(p); expect(!p.errors.length, p.errors.join('; '));
+    await p.context().close();
   });
 
   await test('Konsolėje nėra klaidų', async () => expect(!page.errors.length, page.errors.join('; ')));

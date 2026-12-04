@@ -177,3 +177,28 @@ nav.tabs em.grey{background:#5A5A5A}
 .toast button{background:var(--y);color:var(--k);border:0;border-radius:8px;padding:7px 12px;font-weight:700;font-size:14px}
 .toast button[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.card.fly,.card.back,.toast,.set{transition:none}}
+
+/* mėgstamos */
+.heart{flex:none;width:34px;height:34px;margin:-4px -6px 0 2px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:#9A978E;border-radius:50%}
+.heart svg{width:22px;height:22px}
+.heart.on{color:var(--r)}
+.card .topr{display:flex;align-items:center;gap:4px}
+.card .heart{margin:-6px -8px -6px 0;width:40px;height:40px}
+.card .heart svg{width:26px;height:26px}
+.tags .fresh{background:var(--r);color:var(--w)}
+.h2 .h2i{width:20px;height:20px;color:var(--r)}
+.fav-grp{justify-content:space-between;font-size:15px;color:var(--k);padding:10px 12px 10px 16px}
+.fav-grp span{display:inline-flex;align-items:center;gap:8px}
+.fav-grp span svg{width:16px;height:16px;color:var(--r)}
+.fav-grp .ib{width:32px;height:32px}
+.none{padding:14px 16px;font-size:14px;font-weight:500;color:var(--mute);border-bottom:1px solid var(--line)}
+#sheet{position:fixed;inset:0;z-index:40}
+.sheet-bg{position:absolute;inset:0;background:rgba(20,20,20,.45)}
+.sheet-box{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--w);border-radius:20px 20px 0 0;padding:22px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+.sheet-box>b{font-size:20px;font-weight:800}
+.sheet-box>p{font-size:15px;color:var(--k2);margin-bottom:4px}
+.opt{text-align:left;border:var(--bd);border-radius:14px;background:var(--w);padding:14px 16px;box-shadow:var(--sh);display:grid;gap:2px}
+.opt strong{font-size:16px;font-weight:700}
+.opt span{font-size:14px;color:var(--k2)}
+.opt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--k)}
+nav.tabs a{font-size:11.5px}

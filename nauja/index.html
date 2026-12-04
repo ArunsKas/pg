@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stilius.css?v=20261204b">
+<link rel="stylesheet" href="stilius.css?v=20261204c">
 <!-- Lankytojų apskaita: GoatCounter (be slapukų). Statistika: https://prekiugidas.goatcounter.com -->
 <script data-goatcounter="https://prekiugidas.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
@@ -39,10 +39,12 @@ document.addEventListener('click', function (e) {
 </div>
 <nav class="tabs" aria-label="Skirtukai"><div class="app">
   <a href="#" data-t="akcijos" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.6" fill="currentColor"/></svg>Akcijos</a>
+  <a href="#megst" data-t="megst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>Mėgstamos<em id="n-fav" hidden></em></a>
   <a href="#mano" data-t="mano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2.5l2.2 10.5h10.8L21 8H7"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Mano sąrašas<em id="n-mano" hidden></em></a>
   <a href="#paslepta" data-t="paslepta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.1A9.7 9.7 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3 3.4M6.6 7.6C4.4 9.2 3 12 3 12s4 6 9 6c1.5 0 2.9-.4 4.1-1"/></svg>Paslėptos<em id="n-hid" class="grey" hidden></em></a>
 </div></nav>
+<div id="sheet" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span></span><button type="button">Atšaukti</button></div>
-<script src="programa.js?v=20261204b"></script>
+<script src="programa.js?v=20261204c"></script>
 </body>
 </html>
