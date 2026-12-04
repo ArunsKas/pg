@@ -395,7 +395,7 @@ function mano() {
     $('#own-txt').focus();
   };
   if ($('#b-link')) $('#b-link').onclick = async () => {
-    const url = location.href.split('#')[0].split('?')[0] + '#l-' + packList();
+    const url = location.href.split('#')[0].split('?')[0] + '#k-' + shortList();
     const n = S.list.filter(x => !x.done).length + S.own.filter(x => !x.done).length;
     const text = `Mano pirkinių sąrašas (${n} ${plural(n, 'prekė', 'prekės', 'prekių')}):`;
     if (navigator.share) {
@@ -444,6 +444,21 @@ async function copy(t, msg) {
 
 // ---------- Sąrašas nuoroda ----------
 // Nuorodoje telpa nenupirktos prekės: [tinklas, pavadinimas, kaina, nuo, iki, kortelė, kiekis] ir savi įrašai
+// Trumpa nuoroda: kiekviena akcija – 4 ženklų kodas iš jos id (prekės paimamos iš svetainės duomenų),
+// savi įrašai – tekstu po kablelio. Pvz. #k-3fz09kq1,Duona,Pienas
+const code4 = id => { let h = 2166136261; for (const c of id) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return (h % 1679616).toString(36).padStart(4, '0'); };
+function shortList() {
+  const ids = S.list.filter(x => !x.done).map(x => code4(x.id)).join('');
+  const own = S.own.filter(x => !x.done).map(x => encodeURIComponent(x.txt));
+  return [ids, ...own].join(',');
+}
+function unshortList(code) {
+  const [ids, ...own] = code.split(',');
+  const map = new Map(ALL.map(p => [code4(p.id), p]));
+  const items = [];
+  for (let i = 0; i + 4 <= ids.length; i += 4) { const p = map.get(ids.slice(i, i + 4)); if (p && !items.includes(p)) items.push(p); }
+  return {items, own: own.map(t => { try { return decodeURIComponent(t); } catch (e) { return t; } }).filter(Boolean).slice(0, 200), missing: ids.length / 4 - items.length};
+}
 function packList() {
   const i = S.list.filter(x => !x.done).map(x => { const p = x.p; return [p.tinklas, p.trumpai || p.preke, p.kaina, p.nuo, p.iki, p.kortele || '', p.kiekis || '']; });
   const o = S.own.filter(x => !x.done).map(x => x.txt);
@@ -461,13 +476,13 @@ function unpackList(code) {
   });
   return {items, own: (d.o || []).map(String).slice(0, 200)};
 }
-function received(code) {
+function received(code, short) {
   setTab('mano');
   let L;
-  try { L = unpackList(code); } catch (e) { view.innerHTML = '<div class="list empty" style="margin-top:22px"><b>Nuoroda neveikia</b>Gal ji nukopijuota ne visa? Paprašyk atsiųsti dar kartą.</div>'; return; }
+  try { L = short ? unshortList(code) : unpackList(code); } catch (e) { view.innerHTML = '<div class="list empty" style="margin-top:22px"><b>Nuoroda neveikia</b>Gal ji nukopijuota ne visa? Paprašyk atsiųsti dar kartą.</div>'; return; }
   document.title = 'Prekių gidas · Atsiųstas sąrašas';
   const items = L.items.filter(p => p.iki >= today).sort((a, b) => a.tinklas.localeCompare(b.tinklas, 'lt'));
-  const gone = L.items.length - items.length;
+  const gone = L.items.length - items.length + (L.missing || 0);
   let html = '', ch = '';
   for (const p of items) {
     if (p.tinklas !== ch) { ch = p.tinklas; html += `<div class="grp">${dotHtml(ch)}${esc(ch)}</div>`; }
@@ -504,6 +519,7 @@ function route() {
   scrollTo(0, 0);
   if (h.startsWith('s-')) setView(h.slice(2));
   else if (h.startsWith('l-')) received(h.slice(2));
+  else if (h.startsWith('k-')) received(h.slice(2), true);
   else if (h === 'mano') mano();
   else if (h === 'paslepta') paslepta();
   else { document.title = 'Prekių gidas · Kur pigiausia?'; home(); }
