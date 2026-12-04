@@ -131,3 +131,7 @@ Bandomoji versija adresu prekiugidas.lt/grupes/ (/nauja/ nekeičiama). Prekėms 
 - `palyginimas` (nebūtina): kai tos pačios rūšies prekės nepalyginamos, pvz. vištiena `filė` / `su kaulu` / `šlaunelės`, kava `pupelės` / `malta` / `kapsulės`.
 
 `python3 tikrinti.py` praneša apie nežinomas reikšmes (klaida) ir apie pamirštą grupę, galimą rūšį ar tą pačią akciją, užrašytą skirtingai (įspėjimas).
+
+## /bandymas/ viršus ir apačia
+
+Viršus (balta juosta) yra `bandymas/index.html`: logotipas, po juo šiandienos data, apačioje trys žingsniai (Ieškau, Planuoju, Perku). `programa.js` tik pažymi, kuris žingsnis aktyvus (`steps(n)`). Apačia (`footer.site`) taip pat yra `index.html` ir rodoma visuose puslapiuose: vienas sakinys, Instagram ir Facebook nuorodos, pastaba apie kainas. Viršus neprilipdytas: slenka kartu su puslapiu. Logotipas yra tik viršuje, šalia jo nieko nededame.

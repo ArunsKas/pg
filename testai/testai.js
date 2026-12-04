@@ -445,11 +445,16 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
   await test('Bendra versija /bandymas/: žingsniai, grupės, mėgstamos, planas ir parduotuvė kartu', async () => {
     const p = await newPage();
     await p.goto(base + '/bandymas/'); await p.waitForSelector('.gchips');
-    expect(await p.locator('nav.steps').count() === 1, 'nėra žingsnių');
+    expect(await p.locator('header nav.steps').count() === 1, 'žingsniai ne viršuje');
+    expect(await p.locator('header .soc').count() === 0 && await p.locator('footer.site .soc svg').count() === 2, 'Instagram/Facebook turi būti tik apačioje');
     const wdn = ['Sekmadienis', 'Pirmadienis', 'Antradienis', 'Trečiadienis', 'Ketvirtadienis', 'Penktadienis', 'Šeštadienis'][new Date(day + 'T12:00:00Z').getUTCDay()];
     expect(await p.textContent('#today') === wdn + ', ' + day, 'viršuje ne šiandienos data: ' + await p.textContent('#today'));
-    const [hb, tb] = [await p.locator('header').boundingBox(), await p.locator('#today').boundingBox()];
+    const [hb, tb] = [await p.locator('header .brand').boundingBox(), await p.locator('#today').boundingBox()];
     expect(tb.y >= hb.y + hb.height, 'data ne po logotipo eilute');
+    await p.evaluate(() => scrollTo(0, 600)); await p.waitForTimeout(100);
+    expect((await p.locator('header .brand').boundingBox()).y < 0, 'viršus turi slinkti kartu su puslapiu, ne būti prilipęs');
+    expect(await p.locator('footer .brand').count() === 0, 'logotipas turi būti tik viršuje');
+    await p.evaluate(() => scrollTo(0, 0));
     for (const t of ['akcijos', 'megst', 'mano', 'perku']) expect(await p.locator(`nav.tabs a[data-t=${t}]`).count() === 1, 'nėra skirtuko ' + t);
     await p.goto(base + '/bandymas/#megst'); await p.waitForSelector('.dchip');
     expect(await p.locator('nav.steps a.on').textContent().then(t => t.includes('Ieškau')), 'Mėgstamos ne 1 žingsnyje');
@@ -458,6 +463,7 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     const n = (await store(p)).list.length;
     expect(n >= 2, 'neįdėta');
     await p.goto(base + '/bandymas/#mano'); await p.waitForSelector('.sum');
+    expect(await p.locator('nav.steps a.on').textContent().then(t => t.includes('Planuoju')), 'Planas ne 2 žingsnyje');
     expect(await p.locator('.row').count() === n, 'plane ne visos prekės');
     await p.goto(base + '/bandymas/#perku'); await p.waitForSelector('.buy');
     const shopN = await p.locator('.buy').count();
