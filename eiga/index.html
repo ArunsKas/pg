@@ -1,51 +1,5 @@
-<!doctype html>
-<html lang="lt">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prekių gidas · Eigos maketas</title>
+<!doctype html><html lang="lt"><meta charset="utf-8"><title>Prekių gidas</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Akcijų rinkiniai iš IKI, Lidl, Maximos, Rimi ir kitų tinklų leidinių. Braukyk ir susidaryk savo pirkinių sąrašą telefone.">
-<meta name="theme-color" content="#141414">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Prekių gidas · Akcijų rinkiniai">
-<meta property="og:description" content="Akcijų rinkiniai iš IKI, Lidl, Maximos, Rimi ir kitų tinklų leidinių. Braukyk ir susidaryk savo pirkinių sąrašą telefone.">
-<meta property="og:image" content="https://prekiugidas.lt/og.png">
-<meta property="og:locale" content="lt_LT">
-<link rel="icon" type="image/png" href="/favicon.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stilius.css?v=20261204e2">
-<!-- Lankytojų apskaita: GoatCounter (be slapukų). Statistika: https://prekiugidas.goatcounter.com -->
-<script data-goatcounter="https://prekiugidas.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script>
-// Skaičiuoja „Išsaugoti telefone“ ir „Kopijuoti“ paspaudimus kaip įvykius
-document.addEventListener('click', function (e) {
-  var b = e.target.closest && e.target.closest('#share,#b-share,#copy,#b-copy'); if (!b) return;
-  var v = /share/.test(b.id) ? 'issaugoti-telefone' : 'kopijuoti';
-  if (window.goatcounter && goatcounter.count) goatcounter.count({path: v, title: b.textContent.trim(), event: true});
-});
-</script>
-</head>
-<!-- Šio failo keisti nereikia. Turinys imamas iš /duomenys/*.json (žr. README.md). -->
-<body>
-<div class="app">
-  <header>
-    <a class="brand" href="#"><span>PREKIŲ</span>GIDAS</a>
-    <div class="social"><a class="soc handle" href="https://www.instagram.com/prekiugidas/" aria-label="Instagram @prekiugidas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor" stroke="none"/></svg>@prekiugidas</a><a class="soc handle" href="https://www.facebook.com/profile.php?id=61596909817906" aria-label="Facebook: Prekių gidas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M13.3 22.4v-7.9h2.6l.4-3h-3V9.6c0-.9.3-1.5 1.5-1.5h1.6V5.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.6v3h2.6v7.9z" fill="#FFD23F"/></svg></a></div>
-  </header>
-  <main id="view"><div class="loading">Kraunama…</div></main>
-</div>
-<nav class="tabs" aria-label="Skirtukai"><div class="app">
-  <a href="#" data-t="akcijos" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.6" fill="currentColor"/></svg>Akcijos</a>
-  <a href="#megst" data-t="megst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>Mėgstamos<em id="n-fav" hidden></em></a>
-  <a href="#mano" data-t="mano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Planas<em id="n-mano" hidden></em></a>
-  <a href="#perku" data-t="perku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2.5l2.2 10.5h10.8L21 8H7"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Parduotuvėje</a>
-</div></nav>
-<div id="sheet" hidden></div>
-<div class="toast" id="toast" role="status" aria-live="polite"><span></span><button type="button">Atšaukti</button></div>
-<script src="programa.js?v=20261204e2"></script>
-</body>
-</html>
+<link rel="canonical" href="https://prekiugidas.lt/">
+<script>location.replace('/' + location.search + location.hash);</script>
+<p><a href="/">Prekių gidas</a></p>

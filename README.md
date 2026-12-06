@@ -17,7 +17,7 @@ Svetainėje duomenys atskirti nuo išvaizdos. Puslapis (`index.html`, `programa.
 
 ## Adresai
 
-- `prekiugidas.lt` — pradžia: visų dar galiojančių sąrašų kortelės.
+- `prekiugidas.lt` — pradžia: paieška, kas baigiasi, galiojančių sąrašų kortelės.
 - `prekiugidas.lt/?s=2026-12-01-kur-pigiausia` (arba `prekiugidas.lt/2026-12-01-kur-pigiausia/`) — vienas sąrašas. Šią nuorodą galima dėti į Facebook įrašą.
 - `prekiugidas.lt/?s=visos` (arba `prekiugidas.lt/visos/`) — visų galiojančių sąrašų prekės kartu, be pasikartojimų.
 
@@ -29,7 +29,7 @@ Duomenys atnaujinami ne pagal savaitės dieną, o kai tik kuris nors tinklas iš
 
 1. Kiekvienam naujam sąrašui sukurk `duomenys/AAAA-MM-DD-pavadinimas.json` (nukopijuok panašų seną). Laukai:
    - `data`, `zyme` (pvz. „Dienos akcijos“, „Palyginimas“, „Tinklų TOP“), `antraste`, `aprasas`, `saltinis`, `prekes`;
-   - nebūtinas `rodyti_iki` (YYYY-MM-DD): iki kada sąrašas rodomas /nauja/ pradžioje. Jei nėra: „Dienos akcijos“ rodomos tik `data` dieną, kiti – kol galioja bent viena prekė. Prekės, kurios dar galioja, lieka paieškoje ir „Visos akcijos“;
+   - nebūtinas `rodyti_iki` (YYYY-MM-DD): iki kada sąrašas rodomas pradžioje. Jei nėra: „Dienos akcijos“ rodomos tik `data` dieną, kiti – kol galioja bent viena prekė. Prekės, kurios dar galioja, lieka paieškoje ir „Visos akcijos“;
    - nebūtinas `galioja_iki`: iki kada sąrašas rodomas (kitaip imama vėliausia prekės data);
    - prekės privalomi laukai: `tinklas` (IKI, Lidl, Maxima, Rimi, Norfa, Aibė), `preke`, `kaina`, `nuo`, `iki` (datos `2026-12-06`);
    - prekės nebūtini laukai: `trumpai` (trumpas pavadinimas Keep sąrašui), `kiekis`, `sena_kaina`, `vieneto_kaina`, `kortele`, `pastaba`.
@@ -105,27 +105,31 @@ TXT įrašas reikalingas tik domeno patvirtinimui GitHub'e. Jei iv.lt vardo lauk
 
 Jei domenui iv.lt pas tave veikia ir talpinimas (hostingas) su svetaine, perjungus A įrašus ta svetainė nustos rodytis tuo adresu.
 
-## Nauja versija (bandymui): prekiugidas.lt/nauja/
+## Kaip veikia svetainė
 
-Aplanke `nauja/` yra nauja svetainės versija: rinkinio prekes galima braukti (į dešinę – į savo sąrašą, į kairę – nedomina), įrašyti savo prekes, grąžinti paslėptas. Ji naudoja tuos pačius `duomenys/*.json`, todėl atnaujinant duomenis nieko papildomai daryti nereikia. Lankytojo pasirinkimai saugomi tik jo naršyklėje (raktas `pg2`). Senos varnelės (`pg-pazymeta`) vieną kartą perkeliamos į naują sąrašą.
+Nuo 2026-12-06 pagrindinis puslapis (`/`) yra buvusi `/nauja/` versija: paieška „Kur pigiausia?“, „Baigiasi šiandien/rytoj“, „Nuo rytojaus“, atrinkti sąrašai, kuriuos galima braukti (į dešinę – į savo sąrašą, į kairę – nedomina), Mėgstamos, Mano sąrašas, Paslėptos. Lankytojo pasirinkimai saugomi tik jo naršyklėje (raktas `pg2`). Senos varnelės (`pg-pazymeta`) vieną kartą perkeliamos į naują sąrašą.
 
-Adresai: `/nauja/` (rinkiniai), `/nauja/#s-<sąrašas>` arba `/nauja/?s=<sąrašas>`, `/nauja/#mano`, `/nauja/#paslepta`.
+Adresai: `/`, `/#s-<sąrašas>` arba `/?s=<sąrašas>`, `/#mano`, `/#megst`, `/#paslepta`. Seni `/nauja/`, `/bandymas/`, `/eiga/`, `/grupes/` tik nukreipia į `/` (su tuo pačiu `?s=` ir `#`), kad senos nuorodos neveiktų blogai.
+
+**Galiojimas:** diena keičiasi 23:00 Lietuvos laiku. Po 23:00 tą dieną pasibaigusios akcijos ir sąrašai nebe­rodomi. Sąrašas rodomas iki `rodyti_iki`, o jei jo nėra – „Dienos akcijos“ tik `data` dieną, kiti iki `galioja_iki` arba paskutinės prekės dienos.
+
+**Ne daugiau 100 aktualių akcijų** (Aruno sprendimas 2026-12-06): visuose tą dieną rodomuose sąrašuose kartu – iki 100 skirtingų galiojančių akcijų. Renkamės naudingiausias pirkėjui ir patikrintas leidiniuose. `python3 tikrinti.py` įspėja, jei bet kurią dieną jų daugiau.
 
 ## Automatiniai testai
 
 Po kiekvieno įkėlimo į GitHub testai pasileidžia patys (skirtukas **Actions** → „Testai“). Jei kas nors sugenda, ten matysis raudonas kryželis ir klaidos aprašymas.
 
-Išdėstymo patikra (`testai/isdestymas.js`, `testai/isdestymo-patikra.js`): visi puslapiai (/, /nauja/, /eiga/) tikrinami 320, 360, 390 ir 414 px pločio ekrane. Testas nepraeina, jei tekstas ar mygtukas išlenda iš savo rėmelio ar už ekrano, arba užlipa ant kito teksto.
+Išdėstymo patikra (`testai/isdestymas.js`, `testai/isdestymo-patikra.js`): visi ekranai tikrinami 320, 360, 390 ir 414 px pločio ekrane. Testas nepraeina, jei tekstas ar mygtukas išlenda iš savo rėmelio ar už ekrano, arba užlipa ant kito teksto.
 
 Paleisti savo kompiuteryje: `npm install`, `npx playwright install chromium`, tada `npm test`.
 
-Testai tikrina: ar duomenų failai teisingi; ar abu puslapiai (/ ir /nauja/) atsidaro telefono ekrane be klaidų; braukimą pirštu ir jo spalvas (dešinėn žalia, kairėn raudona); paiešką ir pigiausios prekės vietą; „Baigiasi šiandien“; mano sąrašą, savus įrašus ir Keep tekstą; trumpą ir seną sąrašo nuorodą; paslėptų prekių grąžinimą; senų varnelių perkėlimą; ar niekas neišlenda už siauro telefono ekrano.
+Testai tikrina: ar duomenų failai teisingi; ar puslapis atsidaro telefono ekrane be klaidų; braukimą pirštu ir jo spalvas (dešinėn žalia, kairėn raudona); paiešką ir pigiausios prekės vietą; „Baigiasi šiandien“; mano sąrašą, savus įrašus ir Keep tekstą; trumpą ir seną sąrašo nuorodą; paslėptų prekių grąžinimą; senų varnelių perkėlimą; ar niekas neišlenda už siauro telefono ekrano.
 
 Pakeitus `stilius.css` ar `programa.js`, `index.html` faile padidink versiją `?v=...`, kad telefonai iškart gautų naują failą.
 
-## Maketas /grupes/ (prekių grupės ir „Ką perki dažnai“)
+## Prekių grupės ir rūšys
 
-Bandomoji versija adresu prekiugidas.lt/grupes/ (/nauja/ nekeičiama). Prekėms sąrašų failuose įrašomi laukai:
+Bandomoji versija pašalinta 2026-12-06 (liko tik git istorijoje), bet laukai naudojami toliau. Prekėms sąrašų failuose įrašomi laukai:
 
 - `grupe` (būtina naujiems sąrašams): `pienas`, `mesa`, `vaisiai`, `bakaleja`, `gerimai`, `saldyti`, `namams`.
 - `rusis` (tik pagrindinėms prekėms): pienas, kiaušiniai, sviestas, varškė, grietinė, sūris, duona, vištiena, kiauliena, malta mėsa, bulvės, bananai, kava, cukrus, miltai.

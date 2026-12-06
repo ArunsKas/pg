@@ -11,7 +11,7 @@ async function pripildyti(browser, base, now, slug) {
   const ctx = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
   await ctx.route(BLOCK, r => r.abort());
   const p = await ctx.newPage(); await p.clock.setFixedTime(now);
-  await p.goto(base + '/nauja/#s-visos'); await p.waitForSelector('.seg');
+  await p.goto(base + '/#s-visos'); await p.waitForSelector('.seg');
   await p.click('.seg button[data-v=list]'); await p.waitForSelector('.row');
   await p.evaluate(() => {
     const rows = [...document.querySelectorAll('.row')];
@@ -37,14 +37,8 @@ async function pripildyti(browser, base, now, slug) {
 // Puslapiai ir būsenos, kurias tikriname
 function puslapiai(slug) {
   return [
-    ['/', null], ['/?s=visos', null], ['/?s=' + slug, null],
-    ['/nauja/', null], ['/nauja/#s-' + slug, null], ['/nauja/#s-' + slug, 'list'], ['/nauja/#s-visos', 'list'],
-    ['/nauja/#mano', null], ['/nauja/#megst', null], ['/nauja/#paslepta', null], ['/nauja/#s-' + slug, 'sheet'],
-    ['/grupes/', null], ['/grupes/#g-mesa', null], ['/grupes/#g-pienas', null], ['/grupes/#megst', null], ['/grupes/#megst', 'daz'], ['/grupes/#s-visos', 'list'],
-    ['/bandymas/', null], ['/bandymas/#g-mesa', null], ['/bandymas/#megst', null], ['/bandymas/#megst', 'daz'], ['/bandymas/#s-' + slug, 'list'],
-    ['/bandymas/#mano', null], ['/bandymas/#perku', null], ['/bandymas/#perku', 'baigta'], ['/bandymas/#paslepta', null],
-    ['/eiga/', null], ['/eiga/#s-' + slug, null], ['/eiga/#s-' + slug, 'list'],
-    ['/eiga/#mano', null], ['/eiga/#perku', null], ['/eiga/#perku', 'baigta'], ['/eiga/#megst', null], ['/eiga/#paslepta', null],
+    ['/', null], ['/?s=visos', null], ['/#s-' + slug, null], ['/#s-' + slug, 'list'], ['/#s-visos', 'list'],
+    ['/#mano', null], ['/#megst', null], ['/#paslepta', null], ['/#s-' + slug, 'sheet'],
   ];
 }
 

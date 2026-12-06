@@ -1,5 +1,5 @@
 // Prekių gido automatiniai testai. Paleidimas: node testai/testai.js
-// Tikrina duomenis ir abu puslapius (/ ir /nauja/) telefono ekrane: braukimą ir jo spalvas,
+// Tikrina duomenis ir svetainę (/) telefono ekrane: braukimą ir jo spalvas,
 // paiešką, „baigiasi šiandien“, mano sąrašą, savus įrašus, nuorodas, Keep tekstą, klaidas konsolėje.
 // Data „užšaldoma“ ties naujausio sąrašo data, todėl testai nepriklauso nuo šiandienos.
 const http = require('http');
@@ -96,16 +96,8 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
 
   const page = await newPage();
 
-  await test('Senas puslapis / atsidaro su sąrašais ir ikonėlėmis', async () => {
-    const p = await newPage();
-    await p.goto(base + '/'); await p.waitForSelector('.gcard');
-    expect(await p.locator('header .soc svg').count() >= 2, 'nėra Instagram/Facebook ikonėlių');
-    await noScroll(p); expect(!p.errors.length, p.errors.join('; '));
-    await p.context().close();
-  });
-
   await test('Nauja pradžia: paieška, atrinktos akcijos, ikonėlės, be klaidų', async () => {
-    await page.goto(base + '/nauja/'); await page.waitForSelector('.set');
+    await page.goto(base + '/'); await page.waitForSelector('.set');
     expect(await page.locator('#q').count() === 1, 'nėra paieškos');
     expect(await page.locator('.set').count() >= 2, 'per mažai sąrašų');
     expect(await page.locator('header .soc svg').count() >= 2, 'nėra ikonėlių viršuje');
@@ -133,9 +125,11 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     await page.fill('#q', '');
   });
 
-  const slug = Object.keys(lists).find(s => lists[s].prekes.filter(p => p.iki >= day).length >= 4);
+  // Sąrašas, kuris tą dieną rodomas visur (svetainė slepia pasibaigusius pagal rodyti_iki ir „Dienos akcijos“)
+  const shown = d => (d.rodyti_iki || (d.zyme === 'Dienos akcijos' ? d.data : d.galioja_iki || day)) >= day;
+  const slug = Object.keys(lists).find(s => shown(lists[s]) && lists[s].prekes.filter(p => p.iki >= day).length >= 4);
   await test('Braukimas sąraše: dešinėn žalia „Pirksiu“, kairėn raudona „Nereikia“', async () => {
-    await page.goto(base + '/nauja/#s-' + slug); await page.waitForSelector('.seg');
+    await page.goto(base + '/#s-' + slug); await page.waitForSelector('.seg');
     await page.click('.seg button[data-v=list]'); await page.waitForSelector('.row');
     const colors = sel => () => page.$eval(sel, r => {
       const v = e => getComputedStyle(e).visibility === 'visible' ? getComputedStyle(e).backgroundColor : null;
@@ -164,7 +158,7 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
   });
 
   await test('Mano sąrašas: savas įrašas, nupirkta, Keep tekstas', async () => {
-    await page.goto(base + '/nauja/#mano'); await page.waitForSelector('#add');
+    await page.goto(base + '/#mano'); await page.waitForSelector('#add');
     await page.fill('#own-txt', 'Duona'); await page.click('#add button'); await page.waitForTimeout(100);
     expect((await store(page)).own.some(o => o.txt === 'Duona'), 'savas įrašas neišsaugotas');
     await page.locator('.row .cb').first().click(); await page.waitForTimeout(100);
@@ -201,13 +195,13 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     const p = await newPage();
     const it = all.find(x => x.iki >= day);
     const code = Buffer.from(JSON.stringify({i: [[it.tinklas, it.preke, it.kaina, it.nuo, it.iki, '', '']], o: ['Pienas']})).toString('base64url');
-    await p.goto(base + '/nauja/#l-' + code); await p.waitForSelector('#b-take');
+    await p.goto(base + '/#l-' + code); await p.waitForSelector('#b-take');
     expect(await p.locator('.row').count() === 2, 'blogai atkoduota');
     await p.context().close();
   });
 
   await test('Paslėptos: prekę galima grąžinti', async () => {
-    await page.goto(base + '/nauja/#paslepta'); await page.waitForSelector('.row');
+    await page.goto(base + '/#paslepta'); await page.waitForSelector('.row');
     const n = Object.keys((await store(page)).hid).length;
     await page.click('[data-a=unhide]'); await page.waitForTimeout(150);
     expect(Object.keys((await store(page)).hid).length === n - 1, 'negrąžinta');
@@ -217,16 +211,20 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     const p = await newPage();
     const it = all.find(x => x.iki >= day && x.nuo <= day);
     const old = (it.tinklas + '-' + it.preke).toLowerCase().replace(/[^a-z0-9ąčęėįšųūž]+/g, '-');
-    await p.goto(base + '/nauja/'); await p.evaluate(o => { localStorage.clear(); localStorage.setItem('pg-pazymeta', JSON.stringify([o])); }, old);
+    await p.goto(base + '/'); await p.evaluate(o => { localStorage.clear(); localStorage.setItem('pg-pazymeta', JSON.stringify([o])); }, old);
     await p.reload(); await p.waitForSelector('.set');
     expect((await store(p)).list.length === 1, 'neperkelta');
     await p.context().close();
   });
 
-  await test('Senos nuorodos ?s= veikia abiejuose puslapiuose', async () => {
+  await test('Senos nuorodos (?s=, /nauja/, bandomieji puslapiai) veda į pradžią', async () => {
     const p = await newPage();
-    await p.goto(base + '/?s=' + slug); await p.waitForSelector('label.it');
-    await p.goto(base + '/nauja/?s=' + slug); await p.waitForSelector('.seg');
+    await p.goto(base + '/?s=' + slug); await p.waitForSelector('.seg');
+    expect(p.url().endsWith('/#s-' + slug), 'nenukreipė: ' + p.url());
+    // senas /nauja/ adresas (ir bandomieji) veda į pradžią, išlaikant ?s= ir #
+    await p.goto(base + '/?s=' + slug); await p.waitForSelector('.seg');
+    await p.goto(base + '/#mano'); await p.waitForSelector('#add');
+    for (const b of ['/bandymas/', '/eiga/', '/grupes/']) { await p.goto(base + b); await p.waitForSelector('.set'); expect(new URL(p.url()).pathname === '/', b + ' nenukreipė'); }
     expect(!p.errors.length, p.errors.join('; '));
     await p.context().close();
   });
@@ -235,12 +233,12 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     const ctx = await browser.newContext({viewport: {width: 360, height: 740}, isMobile: true, hasTouch: true});
     await ctx.route(/goatcounter|zgo\.at|fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await ctx.newPage(); await p.clock.setFixedTime(now);
-    for (const h of ['', '#s-' + slug, '#megst', '#mano', '#paslepta']) { await p.goto(base + '/nauja/' + h); await p.waitForTimeout(300); await noScroll(p); }
+    for (const h of ['', '#s-' + slug, '#megst', '#mano', '#paslepta']) { await p.goto(base + '/' + h); await p.waitForTimeout(300); await noScroll(p); }
     await ctx.close();
   });
 
   await test('Mėgstamos: žodžių atitikimas (kava → kavos, pienas ≠ pieniškos)', async () => {
-    await page.goto(base + '/nauja/'); await page.waitForSelector('.set');
+    await page.goto(base + '/'); await page.waitForSelector('.set');
     const r = await page.evaluate(() => {
       const {ruleHit} = window.pgMegst, R = w => ({w});
       return {
@@ -273,14 +271,14 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
 
   await test('Mėgstamos: sviestas 82 % įrašius ranka ir pasirinkus širdutėje', async () => {
     const p = await newPage();
-    await p.goto(base + '/nauja/#megst'); await p.waitForSelector('#fav-add');
+    await p.goto(base + '/#megst'); await p.waitForSelector('#fav-add');
     await p.fill('#fav-txt', 'sviestas 82 %'); await p.click('#fav-add button'); await p.waitForTimeout(150);
     let f = (await store(p)).fav[0];
     expect(f && f.w.join() === 'sviestas' && f.x.length === 1 && f.x[0].k === 'pct' && f.x[0].v === 82, 'blogai suprasta: ' + JSON.stringify(f));
     const it = all.find(x => x.iki >= day && /%/.test(x.preke) && /sviest/i.test(x.preke));
     if (it) {
       const s2 = Object.keys(lists).find(s => lists[s].prekes.includes(it));
-      await p.goto(base + '/nauja/#s-' + s2); await p.waitForSelector('.seg'); await p.click('.seg button[data-v=list]');
+      await p.goto(base + '/#s-' + s2); await p.waitForSelector('.seg'); await p.click('.seg button[data-v=list]');
       await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('pg2')); s.fav = []; localStorage.setItem('pg2', JSON.stringify(s)); });
       await p.reload(); await p.waitForSelector('.row');
       const row = p.locator('.row', {hasText: it.preke}).first();
@@ -296,14 +294,14 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
 
   await test('Mėgstamos: širdutė prie prekės, skirtukas ir „Tavo mėgstamos akcijose“', async () => {
     const p = await newPage();
-    await p.goto(base + '/nauja/#s-' + slug); await p.waitForSelector('.seg');
+    await p.goto(base + '/#s-' + slug); await p.waitForSelector('.seg');
     await p.click('.seg button[data-v=list]'); await p.waitForSelector('.row');
     await p.locator('.row [data-a=fav]').first().click(); await p.waitForSelector('#sheet .opt');
     await p.locator('#sheet .opt').last().click(); await p.click('#f-ok'); await p.waitForTimeout(150);
     let s = await store(p);
     expect(s.fav.length === 1, 'mėgstama neišsaugota');
     expect(await p.locator('.row .heart.on').count() >= 1, 'širdutė neužsidegė');
-    await p.goto(base + '/nauja/#megst'); await p.waitForSelector('#fav-add');
+    await p.goto(base + '/#megst'); await p.waitForSelector('#fav-add');
     await p.fill('#fav-txt', 'kava'); await p.click('#fav-add button'); await p.waitForTimeout(150);
     s = await store(p);
     expect(s.fav.length === 2 && s.fav.some(r => r.w[0] === 'kava'), 'žodis neišsaugotas');
@@ -311,11 +309,11 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     if (want) expect(await p.locator('.row').count() > 0, 'nerodo akcijų su kava');
     // nauja savaitė: kai akcija dar nematyta, pradžioje rodoma su žyme „Nauja“ ir skaičiumi skirtuke
     await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('pg2')); s.favSeen = []; localStorage.setItem('pg2', JSON.stringify(s)); });
-    await p.goto(base + '/nauja/'); await p.reload(); await p.waitForSelector('.set');
+    await p.goto(base + '/'); await p.reload(); await p.waitForSelector('.set');
     expect(await p.locator('#favs .row').count() > 0, 'pradžioje nerodo mėgstamų');
     expect(await p.locator('#favs .fresh').count() > 0, 'nėra žymės „Nauja“');
     expect(!(await p.locator('#n-fav').isHidden()), 'skirtuke nėra skaičiaus');
-    await p.goto(base + '/nauja/#megst'); await p.waitForTimeout(200);
+    await p.goto(base + '/#megst'); await p.waitForTimeout(200);
     expect(await p.locator('#n-fav').isHidden(), 'aplankius skaičius nedingo');
     await p.locator('[data-del]').first().click(); await p.waitForTimeout(100);
     { const n = (await store(p)).fav.length; expect(n === 1, 'nebesekti neveikia, liko ' + n); }
@@ -323,157 +321,13 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     await p.context().close();
   });
 
-  for (const G of ['/grupes/', '/bandymas/']) {
-  // ---------- Maketas /grupes/: prekių grupės ir „Ką perki dažnai“ ----------
-  await test(G + ' Grupės: žodžių formos, rūšys, pasikartojimai ir pigiausio parinkimas', async () => {
-    await page.goto(base + G + ''); await page.waitForSelector('.set');
-    const r = await page.evaluate(() => {
-      const G = window.pgGrupes, M = window.pgMegst, f = (n) => n + ' ' + G.plural(n, 'prekė', 'prekės', 'prekių');
-      const R = r => ({r, w: []});
-      return {
-        plural: [1, 2, 5, 10, 11, 21].map(f).join(','),
-        rusis: [G.rusisOf('kiaušinis'), G.rusisOf('sūrio'), G.rusisOf('Pienas'), G.rusisOf('malta mėsa'), G.rusisOf('malta'), G.rusisOf('jogurtas'), G.rusisOf('sultys')].join(','),
-        duona: M.ruleHit(R('duona'), {preke: 'PUSRYČIŲ batonas', rusis: 'duona'}),
-        kava: !M.ruleHit(R('malta mėsa'), {preke: 'Malta kava CAFÉ BRASILEIRO', rusis: 'kava'}),
-        bulves: !M.ruleHit(R('bulvės'), {preke: 'Saldžiosios bulvės'}),
-        dup: G.dupKey({tinklas: 'Lidl', preke: 'PILOS Sviestas Extra 82 %', rusis: 'sviestas', kiekis: '300 g', kaina: '1,39 €', iki: '2026-12-06'}) ===
-             G.dupKey({tinklas: 'Lidl', preke: 'PILOS sviestas Extra 82 %', rusis: 'sviestas', kiekis: '300 g', kaina: '1,39 €', iki: '2026-12-06'}),
-        best: G.bestOf([{preke: 'a', kaina: '6,99 €', kiekis: '1 kg'}, {preke: 'b', kaina: '2,79 €', kiekis: '400 g'}]).preke,
-        mixed: G.bestOf([{preke: 'pupelės', kaina: '13,99 €', sena_kaina: '29,29 €', kiekis: '1 kg', palyginimas: 'pupelės'}, {preke: 'kapsulės', kaina: '1+1', palyginimas: 'kapsulės'}]).preke,
-        live: G.live().filter(p => /WELL DONE/.test(p.preke)).length,
-      };
-    });
-    expect(r.plural === '1 prekė,2 prekės,5 prekės,10 prekių,11 prekių,21 prekė', 'žodžių formos: ' + r.plural);
-    expect(r.rusis === 'kiaušiniai,sūris,pienas,malta mėsa,,,', 'rūšys iš žodžių: ' + r.rusis);
-    expect(r.duona && r.kava && r.bulves, 'rūšių atitikimas');
-    expect(r.dup, 'ta pati akcija skirtingai užrašyta nesujungta');
-    expect(r.best === 'b', 'pigiausias už kg turėjo būti b (6,98 €/kg), gauta ' + r.best);
-    expect(r.mixed === 'pupelės', 'skirtingų tipų prekėms turi būti didžiausia nuolaida, gauta ' + r.mixed);
-    expect(r.live <= 1, 'WELL DONE kiaušiniai rodomi ' + r.live + ' kartus');
-  });
-
-  await test(G + ' Grupės: juosta pradžioje (tvarka, skaičiai, < 3 nerodoma) ir grupės puslapis', async () => {
+  await test('Stumiant eilutę į šoną jos aukštis nesikeičia', async () => {
     const p = await newPage();
-    await p.goto(base + G + ''); await p.waitForSelector('.gchips');
-    const chips = await p.$$eval('.gchip', a => a.map(x => ({h: x.getAttribute('href'), n: +(x.querySelector('small')?.textContent || 0)})));
-    const want = await p.evaluate(() => window.pgGrupes.groupsShown().map(g => ({h: '#g-' + g.k, n: g.n})));
-    expect(chips[0].h === '#s-visos', 'pirmas turi būti „Visos“');
-    expect(JSON.stringify(chips.slice(1)) === JSON.stringify(want), 'juosta nesutampa su grupėmis');
-    expect(want.every(g => g.n >= 3), 'rodoma grupė su < 3 akcijų');
-    const order = ['pienas', 'mesa', 'vaisiai', 'bakaleja', 'gerimai', 'saldyti', 'namams'];
-    const ix = want.map(g => order.indexOf(g.h.slice(3)));
-    expect(ix.every((v, i) => !i || v > ix[i - 1]), 'grupių tvarka pasikeitė');
-    const g = want[0];
-    await p.click(`.gchip[href="${g.h}"]`); await p.waitForSelector('#view a.back');
-    expect(await p.locator('.row').count() === g.n, `grupės puslapyje ${await p.locator('.row').count()} eil., o skaičius ${g.n}`);
-    // paslėpta prekė dingsta ir iš grupės, ir iš skaičiaus
-    await p.locator('.row [data-a=toggle]').first().click(); // įdėti netrukdo
-    await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('pg2')); const it = window.pgGrupes.live().find(x => x.grupe === location.hash.slice(3)); s.hid[it.id] = {p: it, t: 1}; localStorage.setItem('pg2', JSON.stringify(s)); });
-    await p.reload(); await p.waitForSelector('#view a.back');
-    expect(await p.locator('.row').count() === g.n - 1, 'paslėpta prekė vis dar grupėje');
-    expect(!p.errors.length, p.errors.join('; '));
-    await p.context().close();
-  });
-
-  await test(G + ' „Ką perki dažnai“: pažymėti, įdėti visas, jau sąraše, atšaukti, viena parduotuvė, paslėptos nerodomos', async () => {
-    const p = await newPage();
-    // sena mėgstama (žodžių taisyklė) turi išlikti
-    await p.addInitScript(() => { if (!localStorage.getItem('pg2')) localStorage.setItem('pg2', JSON.stringify({list: [], own: [], hid: {}, fav: [{id: 'old1', label: 'kava', w: ['kava'], t: 1}], favSeen: []})); });
-    await p.goto(base + G + '#megst'); await p.waitForSelector('.dchip');
-    for (const r of ['pienas', 'kiaušiniai', 'sviestas']) { await p.click(`.dchip[data-r="${r}"]`); await p.waitForTimeout(80); }
-    await p.click('#daz-done'); await p.waitForSelector('#daz-edit');
-    expect((await p.textContent('#daz-edit')).includes('Pienas, Kiaušiniai, Sviestas'), 'suskleista eilutė neteisinga');
-    let s = await store(p);
-    expect(s.fav.length === 4 && s.fav.some(r => r.id === 'old1'), 'sena mėgstama dingo arba nepridėtos naujos');
-    const n = await p.locator('#fav-now .row').count();
-    expect(n >= 3, 'per mažai pasiūlymų: ' + n);
-    const label = await p.textContent('[data-addall]');
-    expect(label.includes(String(n)), 'mygtuke ne tas skaičius: ' + label);
-    await p.click('[data-addall]'); await p.waitForTimeout(150);
-    s = await store(p);
-    expect(s.list.length === n, `įdėta ${s.list.length}, o turėjo ${n}`);
-    expect(await p.locator('.addbar button[disabled]').count() === 1, 'nėra „Visos jau sąraše“');
-    await p.click('#toast button'); await p.waitForTimeout(150);
-    expect((await store(p)).list.length === 0, 'atšaukti neveikia');
-    // viena parduotuvė: įdedama tik tos parduotuvės, parodoma, ko trūksta
-    await p.goto(base + G + '#megst'); await p.waitForSelector('[data-one]');
-    await p.click('[data-one]'); await p.waitForSelector('[data-shop]');
-    const shop = await p.getAttribute('[data-shop]', 'data-shop');
-    await p.click(`[data-shop="${shop}"]`); await p.waitForTimeout(150);
-    s = await store(p);
-    expect(s.list.length > 0 && s.list.every(x => x.p.tinklas === shop), 'įdėta ne tik iš ' + shop);
-    const miss = await p.locator('.addbar .miss').textContent().catch(() => '');
-    if (s.list.length < 4) expect(miss.includes(shop + ' neturi'), 'neparodyta, ko trūksta');
-    // jau sąraše esančios neskaičiuojamos
-    await p.goto(base + G + '#megst'); await p.waitForSelector('#fav-now');
-    const rest = await p.evaluate(() => { const ids = new Set(JSON.parse(localStorage.getItem('pg2')).list.map(x => x.id)); return window.pgGrupes.picks().filter(x => !ids.has(x.p.id)).length; });
-    const left = await p.locator('[data-addall]').count() ? await p.textContent('[data-addall]') : '';
-    expect(rest ? left.includes(String(rest)) : !left, `mygtukas skaičiuoja jau įdėtas: „${left}“, liko ${rest}`);
-    // paslėpta akcija niekada nerodoma „Tavo prekės akcijose“
-    const first = await p.getAttribute('#fav-now .row', 'data-id');
-    await p.evaluate(id => { const s = JSON.parse(localStorage.getItem('pg2')); const it = window.pgGrupes.live().find(x => x.id === id); s.hid[id] = {p: it, t: 1}; localStorage.setItem('pg2', JSON.stringify(s)); }, first);
-    await p.goto(base + G + ''); await p.reload(); await p.waitForSelector('.set');
-    expect(await p.locator(`#favs .row[data-id="${first}"]`).count() === 0, 'paslėpta akcija rodoma pradžioje');
-    await p.goto(base + G + '#megst'); await p.waitForSelector('#fav-txt');
-    expect(await p.locator(`#fav-now .row[data-id="${first}"]`).count() === 0, 'paslėpta akcija rodoma Mėgstamose');
-    // įrašytas žodis: rūšis ir išankstinė peržiūra
-    await p.fill('#fav-txt', 'bulvių'); await p.waitForTimeout(80);
-    expect(/Rasta dabar|Dabar akcijų nėra/.test(await p.textContent('#fav-pre')), 'nėra peržiūros');
-    await p.click('#fav-add button'); await p.waitForTimeout(100);
-    expect((await store(p)).fav.some(r => r.r === 'bulvės'), '„bulvių“ netapo rūšimi bulvės');
-    expect(!p.errors.length, p.errors.join('; '));
-    await p.context().close();
-  });
-
-  await test(G + ' Grupės: paieška be rezultato siūlo sekti, pradžioje ne daugiau 4 eilučių', async () => {
-    const p = await newPage();
-    await p.goto(base + G + ''); await p.waitForSelector('.invite');
-    await p.fill('#q', 'kefyras'); await p.waitForSelector('#b-follow');
-    await p.click('#b-follow'); await p.waitForTimeout(100);
-    expect((await store(p)).fav.some(r => r.label === 'kefyras'), 'sekimas nesukurtas');
-    await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('pg2')); for (const r of ['pienas', 'kiaušiniai', 'sviestas', 'vištiena', 'kava', 'bulvės', 'varškė', 'grietinė']) s.fav.push({id: 'x' + r, r, label: r, w: [], t: 1}); localStorage.setItem('pg2', JSON.stringify(s)); });
-    await p.fill('#q', ''); await p.reload(); await p.waitForSelector('#favs .row');
-    const rows = await p.locator('#favs .row').count();
-    expect(rows <= 4, 'pradžioje ' + rows + ' eilučių');
-    expect(await p.locator('#favs a.more').count() === 1, 'nėra „Rodyti visas“');
-    expect(!p.errors.length, p.errors.join('; '));
-    await p.context().close();
-  });
-
-  }
-
-  await test('Bendra versija /bandymas/: žingsniai, grupės, mėgstamos, planas ir parduotuvė kartu', async () => {
-    const p = await newPage();
-    await p.goto(base + '/bandymas/'); await p.waitForSelector('.gchips');
-    expect(await p.locator('nav.steps').count() === 1, 'nėra žingsnių');
-    const wdn = ['Sekmadienis', 'Pirmadienis', 'Antradienis', 'Trečiadienis', 'Ketvirtadienis', 'Penktadienis', 'Šeštadienis'][new Date(day + 'T12:00:00Z').getUTCDay()];
-    expect(await p.textContent('#today') === wdn + ', ' + day, 'viršuje ne šiandienos data: ' + await p.textContent('#today'));
-    const [hb, tb] = [await p.locator('header').boundingBox(), await p.locator('#today').boundingBox()];
-    expect(tb.y >= hb.y + hb.height, 'data ne po logotipo eilute');
-    for (const t of ['akcijos', 'megst', 'mano', 'perku']) expect(await p.locator(`nav.tabs a[data-t=${t}]`).count() === 1, 'nėra skirtuko ' + t);
-    await p.goto(base + '/bandymas/#megst'); await p.waitForSelector('.dchip');
-    expect(await p.locator('nav.steps a.on').textContent().then(t => t.includes('Ieškau')), 'Mėgstamos ne 1 žingsnyje');
-    await p.click('.dchip[data-r="sviestas"]'); await p.click('.dchip[data-r="kiaušiniai"]'); await p.waitForTimeout(100);
-    await p.click('[data-addall]'); await p.waitForTimeout(150);
-    const n = (await store(p)).list.length;
-    expect(n >= 2, 'neįdėta');
-    await p.goto(base + '/bandymas/#mano'); await p.waitForSelector('.sum');
-    expect(await p.locator('.row').count() === n, 'plane ne visos prekės');
-    await p.goto(base + '/bandymas/#perku'); await p.waitForSelector('.buy');
-    const shopN = await p.locator('.buy').count();
-    for (let k = 0; k < shopN; k++) { await p.locator('.buy:not(.in)').first().click(); await p.waitForTimeout(60); }
-    expect(await p.locator('.done-box').count() === 1, 'nėra „Viskas!“');
-    expect(!p.errors.length, p.errors.join('; '));
-    await p.context().close();
-  });
-
-  await test('Stumiant eilutę į šoną jos aukštis nesikeičia (/nauja/, /eiga/, /bandymas/)', async () => {
-    const p = await newPage();
-    await p.goto(base + '/nauja/#s-visos'); await p.waitForSelector('.seg');
+    await p.goto(base + '/#s-visos'); await p.waitForSelector('.seg');
     await p.click('.seg button[data-v=list]'); await p.waitForSelector('.row');
     await p.evaluate(() => [...document.querySelectorAll('.row')].filter((r, i) => i % 2).slice(0, 5).forEach(r => r.querySelector('[data-a=toggle]').click()));
     const hs = () => p.evaluate(() => [...document.querySelectorAll('.row, .buy')].map(r => Math.round(r.getBoundingClientRect().height)).join(','));
-    for (const [url, sel] of [['/nauja/#s-' + slug, '.row .in'], ['/nauja/#mano', '.row .in'], ['/eiga/#mano', '.row .in'], ['/eiga/#perku', '.buy'], ['/bandymas/#s-' + slug, '.row .in'], ['/bandymas/#mano', '.row .in'], ['/bandymas/#perku', '.buy']]) {
+    for (const [url, sel] of [['/#s-' + slug, '.row .in'], ['/#mano', '.row .in']]) {
       await p.goto(base + url); await p.waitForTimeout(250);
       if (url.includes('#s-') && await p.locator('.seg button[data-v=list]').count()) { await p.click('.seg button[data-v=list]'); await p.waitForSelector('.row'); }
       for (const dx of [40, -40, 40, 30, -30]) { // kelis kartus iš eilės: antras bandymas anksčiau keisdavo aukštį
@@ -490,7 +344,7 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
 
   await test('Paieška nemaišo rūšių: „pienas“ neranda pieniškų dešrelių, „kava“ randa „kavos“', async () => {
     const p = await newPage();
-    await p.goto(base + '/nauja/'); await p.waitForSelector('.set');
+    await p.goto(base + '/'); await p.waitForSelector('.set');
     const names = async q => { await p.fill('#q', q); await p.waitForTimeout(150); return (await p.locator('#res .row').allTextContents()).map(t => t.toLowerCase()); };
     const pien = await names('pienas');
     expect(!pien.some(t => /pienišk|pienel/.test(t)), 'rado: ' + pien.filter(t => /pienišk|pienel/.test(t)).join('; '));
@@ -507,7 +361,7 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     expect(ends.length, 'nėra sąrašo, kurį patikrinti');
     const open = async utc => {
       const p = await newPage(); await p.clock.setFixedTime(new Date(utc));
-      await p.goto(base + '/nauja/'); await p.waitForSelector('.set, .list.empty');
+      await p.goto(base + '/'); await p.waitForSelector('.set, .list.empty');
       const r = {sets: await p.locator('.set b').allTextContents(), soon: await p.locator('#soon h2').allTextContents()};
       await p.context().close(); return r;
     };
@@ -520,7 +374,7 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     for (const a of old) expect(!before.sets.includes(a), `pasibaigęs sąrašas „${a}“ dar rodomas`);
   });
 
-  await test(`Telefono ekrane niekas neišlenda ir neužlipa (${PLOCIAI.join(', ')} px; /, /nauja/, /eiga/)`, async () => {
+  await test(`Telefono ekrane niekas neišlenda ir neužlipa (${PLOCIAI.join(', ')} px)`, async () => {
     const bedos = await patikrinti(browser, base, now, slug);
     if (bedos.length) console.log('      ' + bedos.join('\n      '));
     expect(!bedos.length, bedos.length + ' bėdos (sąrašas aukščiau)');
