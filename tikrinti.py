@@ -31,6 +31,8 @@ NE_RUSIS = {"saldžiosios"}  # „saldžiosios bulvės“ nėra bulvės
 
 klaidos, galioja, ispejimai = [], [], []
 matyta = {}
+rodomi = []
+RIBA = 100  # Aruno sprendimas 2026-12-06: ne daugiau 100 aktualių akcijų vienu metu
 for f in sorted(DIR.glob("*.json")):
     if f.name == "sarasai.json":
         continue
@@ -42,6 +44,15 @@ for f in sorted(DIR.glob("*.json")):
     for k in ("data", "zyme", "antraste", "aprasas", "saltinis", "prekes"):
         if k not in d:
             klaidos.append(f"{f.name}: trūksta lauko „{k}“")
+    # Aprašas rodomas visą savaitę, todėl jame neturi būti „šiandien“, „rytoj“, „galioja iki pirmadienio“:
+    # galiojimą svetainė parašo pati.
+    if re.search(r"\b(šiandien|rytoj|galioja iki)\b", d.get("aprasas", ""), re.I):
+        ispejimai.append(f"{f.name}: aprašas mini dieną („šiandien“, „rytoj“, „galioja iki“). Svetainė galiojimą rodo pati, geriau parašyti be jo")
+    if "rodyti_iki" in d:
+        try:
+            date.fromisoformat(d["rodyti_iki"])
+        except ValueError:
+            klaidos.append(f"{f.name}: „rodyti_iki“ turi būti YYYY-MM-DD")
     iki = []
     for i, p in enumerate(d.get("prekes", []), 1):
         truksta = LAUKAI - p.keys()
@@ -78,10 +89,28 @@ for f in sorted(DIR.glob("*.json")):
         if k in matyta and matyta[k][1] != f.name and matyta[k][0] != vardas and bendri(vardas, matyta[k][0]):
             ispejimai.append(f"{f.name}: „{p['preke']}“ ir {matyta[k][1]}: „{matyta[k][2]}“ – gal ta pati akcija? Užrašyk vienodai")
         matyta.setdefault(k, (vardas, f.name, p["preke"]))
+    rodomi.append((d, f.name))
     pab = d.get("galioja_iki")
     pab = date.fromisoformat(pab) if pab else (max(iki) if iki else None)
     if pab and pab >= date.today():
         galioja.append(f.stem)
+
+# Kiek skirtingų akcijų rodoma kiekvieną artimiausią dieną (kaip svetainėje: rodyti_iki, „Dienos akcijos“ tik savo dieną)
+from datetime import timedelta
+def rodyti_iki(d):
+    if d.get("rodyti_iki"):
+        return d["rodyti_iki"]
+    if d.get("zyme") == "Dienos akcijos":
+        return d.get("data", "")
+    return d.get("galioja_iki") or max((p.get("iki", "") for p in d.get("prekes", [])), default="")
+for n in range(15):
+    diena = (date.today() + timedelta(days=n)).isoformat()
+    akc = {(p.get("tinklas"), " ".join(p.get("preke", "").lower().split()), p.get("kaina"))
+           for d, _ in rodomi if rodyti_iki(d) >= diena
+           for p in d.get("prekes", []) if p.get("nuo", "") <= diena <= p.get("iki", "")}
+    if len(akc) > RIBA:
+        ispejimai.append(f"{diena}: rodoma {len(akc)} akcijų, daugiau nei {RIBA}. Palik naudingiausias")
+        break
 
 if ispejimai:
     print("Įspėjimai (galima skelbti, bet verta patikrinti):\n  " + "\n  ".join(ispejimai))
