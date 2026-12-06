@@ -29,6 +29,7 @@ Duomenys atnaujinami ne pagal savaitės dieną, o kai tik kuris nors tinklas iš
 
 1. Kiekvienam naujam sąrašui sukurk `duomenys/AAAA-MM-DD-pavadinimas.json` (nukopijuok panašų seną). Laukai:
    - `data`, `zyme` (pvz. „Dienos akcijos“, „Palyginimas“, „Tinklų TOP“), `antraste`, `aprasas`, `saltinis`, `prekes`;
+   - nebūtinas `rodyti_iki` (YYYY-MM-DD): iki kada sąrašas rodomas /nauja/ pradžioje. Jei nėra: „Dienos akcijos“ rodomos tik `data` dieną, kiti – kol galioja bent viena prekė. Prekės, kurios dar galioja, lieka paieškoje ir „Visos akcijos“;
    - nebūtinas `galioja_iki`: iki kada sąrašas rodomas (kitaip imama vėliausia prekės data);
    - prekės privalomi laukai: `tinklas` (IKI, Lidl, Maxima, Rimi, Norfa, Aibė), `preke`, `kaina`, `nuo`, `iki` (datos `2026-12-06`);
    - prekės nebūtini laukai: `trumpai` (trumpas pavadinimas Keep sąrašui), `kiekis`, `sena_kaina`, `vieneto_kaina`, `kortele`, `pastaba`.

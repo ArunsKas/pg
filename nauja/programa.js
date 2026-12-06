@@ -19,7 +19,9 @@ const COLORS = {IKI: '#FFD23F', Maxima: '#E63946', Lidl: '#1F5FD1', Rimi: '#F28C
 const dot = ch => DOTS[ch] || '⚪';
 const dotHtml = ch => `<i class="dot" style="background:${COLORS[ch] || '#ccc'}"></i>`;
 
-const today = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Vilnius'}).format(new Date());
+// Diena keičiasi 23:00 Lietuvos laiku: parduotuvės jau uždarytos, todėl tą dieną pasibaigusios akcijos ir sąrašai neberodomi,
+// o puslapis rodo rytojaus dieną (data viršuje, „Baigiasi šiandien“ ir t. t.).
+const today = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Vilnius'}).format(new Date(Date.now() + 3600e3));
 const dt = s => new Date(s + 'T12:00:00Z');
 const wd = s => dt(s).getUTCDay();
 const md = s => s.slice(5).replace('-', '.');
@@ -59,7 +61,7 @@ function rangeText(a, b) {
   const near = s => Math.round((dt(s) - dt(today)) / 864e5) <= 6;
   if (b < today) return 'baigėsi';
   if (a > today) return a === b ? 'tik ' + WD_ACC[wd(a)] : 'nuo ' + (a === tomorrow ? 'rytojaus' : WD_GEN[wd(a)]);
-  if (b === today) return 'galioja tik šiandien';
+  if (b === today) return a === b ? 'galioja tik šiandien' : 'paskutinė diena šiandien';
   return 'galioja iki ' + (near(b) ? WD_GEN[wd(b)] : md(b));
 }
 // Kaina už vienetą palyginimui: iš vieneto_kaina, iš kainos „0,29 €/kg“ arba apskaičiuota iš kiekio („300 g“, „2 × 400 g“)
@@ -171,7 +173,7 @@ for (const [id, h] of Object.entries(S.hid)) if (!h.p || h.p.iki < today) delete
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
 // ---------- Duomenys ----------
-let SETS = [], ALL = [];
+let SETS = [], ALL = [], LATEST = '';
 async function getJSON(url) {
   const r = await fetch(url, {cache: 'no-cache'});
   if (!r.ok) throw new Error(url + ': ' + r.status);
@@ -182,6 +184,7 @@ async function load() {
   const idx = pre ? pre.sarasai : (await getJSON('/duomenys/sarasai.json')).sarasai;
   const raw = await Promise.all(idx.map(s => pre ? pre.lists[s] : getJSON('/duomenys/' + s + '.json').catch(e => { console.warn(e); return null; })));
   const byId = new Map();
+  LATEST = raw.filter(Boolean).map(d => d.data).filter(Boolean).sort().pop() || '';
   SETS = raw.map((d, i) => d && {slug: idx[i], d}).filter(Boolean).map(({slug, d}) => {
     const items = d.prekes.map(p => {
       const id = norm(p.tinklas + '-' + p.preke + '-' + p.nuo);
@@ -191,7 +194,9 @@ async function load() {
     const ps = d.prekes;
     return {slug, d, items, nuo: ps.map(p => p.nuo).sort()[0], iki: d.galioja_iki || ps.map(p => p.iki).sort().pop(),
       tinklai: [...new Set(ps.map(p => p.tinklas))].sort((a, b) => a.localeCompare(b, 'lt'))};
-  }).filter(g => g.iki >= today && g.items.length).sort((a, b) => b.d.data.localeCompare(a.d.data));
+  // Sąrašas rodomas, kol jis aktualus: „rodyti_iki“ iš JSON, o „Dienos akcijos“ be jo – tik savo dieną (pvz. „Ketvirtadienio akcijos“
+  // dingsta penktadienį). Jo prekės, kurios dar galioja, lieka paieškoje ir „Visos akcijos“.
+  }).filter(g => g.iki >= today && g.items.length && (g.d.rodyti_iki || (g.d.zyme === 'Dienos akcijos' ? g.d.data : g.iki)) >= today).sort((a, b) => b.d.data.localeCompare(a.d.data));
   ALL = [...byId.values()].filter(p => p.iki >= today);
   // Senos svetainės varnelės (pg-pazymeta) pereina į Mano sąrašą vieną kartą
   try {
@@ -292,7 +297,9 @@ function home() {
       <div class="meta"><span>${g.all ? '' : `<span class="dots">${g.tinklai.map(dotHtml).join('')}</span> `}${s ? `${s} iš ${n} peržiūrėta` : `${n} ${plural(n, 'prekė', 'prekės', 'prekių')}`}</span>
       <span class="bar"${s ? '' : ' hidden'}><i style="width:${Math.round(s / n * 100)}%"></i></span></div></a>`;
   };
-  view.innerHTML = `<div class="date">${WD_NOM[d.getUTCDay()]}, ${MON[d.getUTCMonth()]} ${d.getUTCDate()} d.</div>
+  const upd = LATEST, ud = upd && dt(upd);
+  const updTxt = !upd ? '' : upd === today ? 'akcijos atnaujintos šiandien' : upd === addDays(today, -1) ? 'akcijos atnaujintos vakar' : `akcijos atnaujintos ${MON[ud.getUTCMonth()]} ${ud.getUTCDate()} d.`;
+  view.innerHTML = `<div class="date">${WD_NOM[d.getUTCDay()]}, ${MON[d.getUTCMonth()]} ${d.getUTCDate()} d.${updTxt ? `<span class="upd"> · ${updTxt}</span>` : ''}</div>
     <h1>Kur pigiausia?</h1>
     <form class="search" id="search" role="search"><input id="q" type="search" placeholder="Įrašyk prekę, pvz. sviestas" autocomplete="off" enterkeyhint="search" aria-label="Prekės paieška" value="${esc(home.q || '')}"></form>
     <div id="res"></div>
@@ -331,24 +338,38 @@ function homeSoon() {
     return `<h2 class="h2">${title} <small>${list.length}</small></h2><div class="list">${show.map(p => rowHtml(p, 'set')).join('')}</div>
       ${list.length > show.length ? `<button class="more" data-open="${day}">Rodyti visas (${list.length})</button>` : ''}`;
   };
-  box.innerHTML = part(today, 'Baigiasi šiandien') + part(tomorrow, 'Baigiasi rytoj');
+  // Naujos akcijos, kurios prasideda rytoj (pvz. sekmadienį jau matyti pirmadienio leidiniai)
+  const next = ALL.filter(p => p.nuo === tomorrow && !S.hid[p.id]).sort((a, b) => a.tinklas.localeCompare(b.tinklas, 'lt'));
+  const nextPart = () => {
+    if (!next.length) return '';
+    const open = homeSoon.open === 'next', show = open ? next : next.slice(0, 3);
+    return `<h2 class="h2">Nuo rytojaus <small>${next.length}</small></h2><div class="list">${show.map(p => rowHtml(p, 'set')).join('')}</div>
+      ${next.length > show.length ? `<button class="more" data-open="next">Rodyti visas (${next.length})</button>` : ''}`;
+  };
+  box.innerHTML = part(today, 'Baigiasi šiandien') + part(tomorrow, 'Baigiasi rytoj') + nextPart();
   box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { homeSoon.open = b.dataset.open; homeSoon(); });
   bindRows(null, {right: p => act('add', p), left: p => act('hide', p), redraw: homeSoon}, ALL, box);
 }
 // Paieška tarp atrinktų akcijų: tos pačios rūšies prekės rikiuojamos pagal kainą už kg, l ar vnt.
 function homeRes() {
   const box = $('#res'); if (!box) return;
-  const words = fold(home.q).split(/[^a-z0-9]+/).filter(w => w.length > 1).map(w => w.length > 5 ? w.slice(0, w.length - 2) : w);
+  const words = toks(home.q).filter(w => w.length > 1);
   homeSoon();
   if (!words.length) { box.innerHTML = '<p class="small" style="margin-top:8px">Parodysime, kuriame tinkle šią savaitę pigiausia pagal kainą už kilogramą, litrą ar vienetą.</p>'; return; }
-  const seenKey = new Map();
-  for (const p of ALL) {
-    const t = fold(p.preke + ' ' + (p.trumpai || ''));
-    if (!words.every(w => t.includes(w))) continue;
-    const k = p.tinklas + '|' + norm(p.preke) + '|' + p.kaina, o = seenKey.get(k);
-    if (!o || (o.nuo > today && p.nuo <= today)) seenKey.set(k, p);
-  }
-  const found = [...seenKey.values()];
+  // Pirmiausia ieškome to paties žodžio kitomis galūnėmis (kava → kavos, sviestas → sviesto, bet pienas ≠ pieniškos).
+  // Jei nieko neradome (pvz. žodis dar neparašytas iki galo: „svie“), ieškome pagal žodžio pradžią.
+  const pick = hit => {
+    const seenKey = new Map();
+    for (const p of ALL) {
+      const ts = toks(p.preke + ' ' + (p.trumpai || ''));
+      if (!words.every(w => hit(w, ts))) continue;
+      const k = p.tinklas + '|' + norm(p.preke) + '|' + p.kaina, o = seenKey.get(k);
+      if (!o || (o.nuo > today && p.nuo <= today)) seenKey.set(k, p);
+    }
+    return [...seenKey.values()];
+  };
+  let found = pick(wordHit), loose = false;
+  if (!found.length) { found = pick((w, ts) => ts.some(t => t.startsWith(w))); loose = true; }
   if (!found.length) { box.innerHTML = `<div class="list empty"><b>Neradome</b>Šios savaitės atrinktose akcijose „${esc(home.q.trim())}“ nėra. Pabandyk parašyti trumpiau.</div>`; return; }
   const by = {}, other = [];
   for (const p of found) { const u = unitPrice(p); u ? (by[u.u] = by[u.u] || []).push({p, u}) : other.push(p); }
@@ -356,8 +377,10 @@ function homeRes() {
   let html = '';
   for (const u of Object.keys(by).sort((a, b) => by[b].length - by[a].length)) {
     const list = by[u].sort((a, b) => a.u.v - b.u.v);
+    // „Pigiausia“ rodome tik tada, kai lyginamos tos pačios rūšies prekės (visos turi tą pačią „rusis“)
+    const same = !loose && list.length > 1 && list[0].p.rusis && list.every(x => x.p.rusis === list[0].p.rusis);
     html += `<div class="grp">Kaina už ${name[u] || '1 ' + esc(u)}</div>` +
-      list.map((x, i) => rowHtml(x.p, 'set', {unit: eur(x.u.v) + '/' + x.u.u, best: i === 0 && list.length > 1})).join('');
+      list.map((x, i) => rowHtml(x.p, 'set', {unit: eur(x.u.v) + '/' + x.u.u, best: i === 0 && same})).join('');
   }
   if (other.length) html += `<div class="grp">Kitos akcijos (nuolaida procentais)</div>` + other.map(p => rowHtml(p, 'set')).join('');
   box.innerHTML = `<p class="small" style="margin-top:8px">Radome ${found.length} ${plural(found.length, 'akciją', 'akcijas', 'akcijų')}. Ieškome tarp mūsų atrinktų šios savaitės akcijų.</p><div class="list">${html}</div>`;

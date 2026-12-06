@@ -42,6 +42,15 @@ for f in sorted(DIR.glob("*.json")):
     for k in ("data", "zyme", "antraste", "aprasas", "saltinis", "prekes"):
         if k not in d:
             klaidos.append(f"{f.name}: trūksta lauko „{k}“")
+    # Aprašas rodomas visą savaitę, todėl jame neturi būti „šiandien“, „rytoj“, „galioja iki pirmadienio“:
+    # galiojimą svetainė parašo pati.
+    if re.search(r"\b(šiandien|rytoj|galioja iki)\b", d.get("aprasas", ""), re.I):
+        ispejimai.append(f"{f.name}: aprašas mini dieną („šiandien“, „rytoj“, „galioja iki“). Svetainė galiojimą rodo pati, geriau parašyti be jo")
+    if "rodyti_iki" in d:
+        try:
+            date.fromisoformat(d["rodyti_iki"])
+        except ValueError:
+            klaidos.append(f"{f.name}: „rodyti_iki“ turi būti YYYY-MM-DD")
     iki = []
     for i, p in enumerate(d.get("prekes", []), 1):
         truksta = LAUKAI - p.keys()

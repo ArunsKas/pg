@@ -488,6 +488,38 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     await p.context().close();
   });
 
+  await test('Paieška nemaišo rūšių: „pienas“ neranda pieniškų dešrelių, „kava“ randa „kavos“', async () => {
+    const p = await newPage();
+    await p.goto(base + '/nauja/'); await p.waitForSelector('.set');
+    const names = async q => { await p.fill('#q', q); await p.waitForTimeout(150); return (await p.locator('#res .row').allTextContents()).map(t => t.toLowerCase()); };
+    const pien = await names('pienas');
+    expect(!pien.some(t => /pienišk|pienel/.test(t)), 'rado: ' + pien.filter(t => /pienišk|pienel/.test(t)).join('; '));
+    if (all.some(x => /kavos/i.test(x.preke) && x.iki >= day)) expect((await names('kava')).some(t => t.includes('kavos')), '„kava“ nerado „kavos“');
+    expect((await names('svie')).length > 0, 'nebaigtas žodis nieko neranda');
+    await p.context().close();
+  });
+
+  await test('Galiojimas baigiasi 23:00: po to pasibaigę sąrašai ir akcijos nerodomi', async () => {
+    // Kada sąrašas turi dingti (kaip programa.js): rodyti_iki, „Dienos akcijos“ – savo dieną, kiti – paskutinės prekės diena
+    const showTill = d => d.rodyti_iki || (d.zyme === 'Dienos akcijos' ? d.data : d.galioja_iki || d.prekes.map(x => x.iki).sort().pop());
+    const cut = Object.values(lists).map(showTill).filter(x => x >= day).sort()[0]; // artimiausia diena, kai kažkas baigiasi
+    const ends = Object.values(lists).filter(d => showTill(d) === cut).map(d => d.antraste);
+    expect(ends.length, 'nėra sąrašo, kurį patikrinti');
+    const open = async utc => {
+      const p = await newPage(); await p.clock.setFixedTime(new Date(utc));
+      await p.goto(base + '/nauja/'); await p.waitForSelector('.set, .list.empty');
+      const r = {sets: await p.locator('.set b').allTextContents(), soon: await p.locator('#soon h2').allTextContents()};
+      await p.context().close(); return r;
+    };
+    const before = await open(cut + 'T20:59:00Z'), after = await open(cut + 'T21:01:00Z'); // 22:59 ir 23:01 Lietuvos laiku (žiemą UTC+2)
+    for (const a of ends) {
+      expect(before.sets.includes(a), `22:59 nerodomas „${a}“`);
+      expect(!after.sets.includes(a), `23:01 dar rodomas „${a}“`);
+    }
+    const old = Object.values(lists).filter(d => showTill(d) < cut).map(d => d.antraste);
+    for (const a of old) expect(!before.sets.includes(a), `pasibaigęs sąrašas „${a}“ dar rodomas`);
+  });
+
   await test(`Telefono ekrane niekas neišlenda ir neužlipa (${PLOCIAI.join(', ')} px; /, /nauja/, /eiga/)`, async () => {
     const bedos = await patikrinti(browser, base, now, slug);
     if (bedos.length) console.log('      ' + bedos.join('\n      '));
