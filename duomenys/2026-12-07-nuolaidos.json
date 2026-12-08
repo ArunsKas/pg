@@ -304,44 +304,6 @@
       "nuo": "2026-11-26",
       "iki": "2026-12-09",
       "grupe": "saldyti"
-    },
-    {
-      "tinklas": "Norfa",
-      "preke": "Šaldyti virtų bulvių cepelinai su varškės įdaru DAGERA",
-      "trumpai": "Cepelinai su varške 450 g",
-      "kiekis": "450 g",
-      "kaina": "1,45 €",
-      "sena_kaina": "2,65 €",
-      "vieneto_kaina": "3,22 €/kg",
-      "nuo": "2026-11-26",
-      "iki": "2026-12-09",
-      "grupe": "saldyti"
-    },
-    {
-      "tinklas": "Norfa",
-      "preke": "Vanduo su skoniais MANGALI VITAFRUIT (3 rūšys)",
-      "trumpai": "Vanduo su skoniais 1,5 l",
-      "kiekis": "1,5 l",
-      "kaina": "0,79 €",
-      "sena_kaina": "1,39 €",
-      "vieneto_kaina": "0,53 €/l",
-      "nuo": "2026-11-26",
-      "iki": "2026-12-09",
-      "pastaba": "Plius užstatas už butelį",
-      "grupe": "gerimai"
-    },
-    {
-      "tinklas": "Norfa",
-      "preke": "Gazuotas fermentuotas gėrimas MOLTY (2 rūšys)",
-      "trumpai": "Gaivusis gėrimas MOLTY 1,5 l",
-      "kiekis": "1,5 l",
-      "kaina": "1,09 €",
-      "sena_kaina": "1,88 €",
-      "vieneto_kaina": "0,73 €/l",
-      "nuo": "2026-11-26",
-      "iki": "2026-12-09",
-      "pastaba": "Plius užstatas už butelį",
-      "grupe": "gerimai"
     }
   ]
 }
