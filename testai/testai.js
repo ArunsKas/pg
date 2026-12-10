@@ -374,6 +374,19 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     for (const a of old) expect(!before.sets.includes(a), `pasibaigęs sąrašas „${a}“ dar rodomas`);
   });
 
+  await test('Po 23:00 rodoma ta pati diena, ne rytojus', async () => {
+    const WD = ['Sekmadienis', 'Pirmadienis', 'Antradienis', 'Trečiadienis', 'Ketvirtadienis', 'Penktadienis', 'Šeštadienis'];
+    const p = await newPage(); await p.clock.setFixedTime(new Date(day + 'T21:19:00Z')); // 23:19 Lietuvos laiku
+    await p.goto(base + '/'); await p.waitForSelector('#view .date');
+    const txt = await p.locator('#view .date').textContent();
+    const d = new Date(day + 'T00:00:00Z');
+    expect(txt.toLowerCase().startsWith(WD[d.getUTCDay()].toLowerCase() + ','), '23:19 rodoma: ' + txt);
+    expect(new RegExp(' ' + d.getUTCDate() + ' d\\.').test(txt), '23:19 rodoma: ' + txt);
+    const zymes = await p.locator('#view').textContent();
+    expect(!/šiandien/i.test(zymes.replace(/atnaujintos šiandien/g, '').replace(/Kur šiandien pigiausia/g, '')), 'po 23:00 dar rašoma, kad kažkas galioja ar baigiasi šiandien');
+    await p.context().close();
+  });
+
   await test(`Telefono ekrane niekas neišlenda ir neužlipa (${PLOCIAI.join(', ')} px)`, async () => {
     const bedos = await patikrinti(browser, base, now, slug);
     if (bedos.length) console.log('      ' + bedos.join('\n      '));
