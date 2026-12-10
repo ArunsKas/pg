@@ -78,3 +78,4 @@ tr.now td:first-child,tr.now .lbl{color:var(--g-ink)}
 footer{margin-top:28px;font-size:13.5px;font-weight:500;color:var(--k2);line-height:1.6}
 td:nth-child(2){overflow-wrap:anywhere}
 @media(max-width:360px){table{font-size:13px}td:first-child{padding-right:6px}td:last-child{padding-left:6px}td small{font-size:12px}}
+.upd{font-size:13.5px;font-weight:500;color:var(--mute);margin-top:6px}
