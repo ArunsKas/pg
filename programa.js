@@ -308,6 +308,8 @@ function home() {
     <h2 class="h2">Atrinktos akcijos</h2>
     <p class="intro">Atsidaryk sąrašą ir braukyk prekes: į dešinę – pirksiu, į kairę – nereikia. Tavo sąrašas lieka šiame telefone.</p>
     <div class="sets">${SETS.length ? [all, ...SETS].filter(Boolean).map(card).join('') : '<div class="list empty">Naujas akcijas įkelsime netrukus.</div>'}</div>
+    <h2 class="h2">Prekių kainos</h2>
+    <div class="sets"><a class="set" id="kainos" href="/akcijos/"><small>Sviestas, pienas, kava ir kitos prekės</small><b>Kur šiandien pigiausia ir ar akcija tikrai gera</b><p>Kiekvienai prekei atskiras puslapis: šios savaitės akcijos šešiuose tinkluose ir ankstesnės kainos.</p></a></div>
     <footer>Kainos iš tinklų leidinių, parduotuvėje gali šiek tiek skirtis. Naujausias akcijas pirmiausia rodome <a class="soc" href="https://www.instagram.com/prekiugidas/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor" stroke="none"/></svg>Instagram</a> ir <a class="soc" href="https://www.facebook.com/profile.php?id=61596909817906"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M13.3 22.4v-7.9h2.6l.4-3h-3V9.6c0-.9.3-1.5 1.5-1.5h1.6V5.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.6v3h2.6v7.9z" fill="#FFD23F"/></svg>Facebook</a>.</footer>`;
   const q = $('#q');
   q.oninput = () => { home.q = q.value; homeRes(); };
