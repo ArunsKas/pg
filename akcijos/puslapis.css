@@ -37,7 +37,7 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.015em;margin-top:32px}
 .card{background:var(--w);border:var(--bd);border-radius:var(--rad);box-shadow:var(--sh);margin-top:14px;overflow:hidden}
 .row{display:flex;gap:12px;align-items:flex-start;padding:14px 14px 14px 16px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
-a.row{text-decoration:none;align-items:center}
+a.row{text-decoration:none}
 a.row:active{background:#FAFAF7}
 .mid{flex:1}
 .nm{font-size:16px;font-weight:650;line-height:1.3}
