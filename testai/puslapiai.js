@@ -128,6 +128,39 @@ function serve() {
     expect(tikrinta >= 3, 'patikrinta per mažai puslapių');
   });
 
+  await test('Nauja akcija atsiranda tarp galiojančių nuo 00:00 savo pirmą dieną, ne anksčiau', async () => {
+    let tikrinta = 0;
+    for (const k of psl) {
+      const h = fs.readFileSync(failas(k), 'utf8');
+      const m = h.match(/class="card bus"><div class="row" data-nuo="([\d-]+)"/); if (!m) continue;
+      const nuo = m[1];
+      const atverti = async utc => {
+        const p = await newPage(); await p.clock.setFixedTime(new Date(utc)); await p.goto(base + k);
+        const r = await p.evaluate(nuo => ({
+          bus: [...document.querySelectorAll('.bus .row')].filter(r => r.offsetParent).map(r => r.dataset.nuo),
+          dabar: [...document.querySelectorAll('.dabar .row')].filter(r => r.offsetParent).map(r => r.dataset.nuo),
+          vk: [...document.querySelectorAll('.dabar .row')].map(r => +r.dataset.vk),
+          mygt: [...document.querySelectorAll('.dabar .row')].filter(r => r.dataset.nuo === nuo).every(r => r.querySelector('.add') && !r.querySelector('.add').hidden),
+          best: !!document.querySelector('.best-now:not([hidden]) b'),
+          bestP: (document.querySelector('.best-now:not([hidden]) strong') || {}).textContent,
+          pirmP: (document.querySelector('.dabar .row') || {dataset: {}}).dataset.p,
+          tekstas: document.body.innerText}), nuo);
+        await p.context().close(); return r;
+      };
+      const d0 = new Date(nuo + 'T00:00:00Z');
+      const pries = await atverti(new Date(d0 - 2.5 * 3600e3).toISOString()); // 23:30 Lietuvos laiku dieną prieš
+      const po = await atverti(new Date(d0 - 2 * 3600e3 + 60e3).toISOString()); // 00:01 Lietuvos laiku
+      expect(pries.bus.includes(nuo) && !pries.dabar.includes(nuo), `${k}: 23:30 dieną prieš akcija jau rodoma kaip galiojanti`);
+      expect(po.dabar.includes(nuo) && !po.bus.includes(nuo), `${k}: 00:01 akcija dar nerodoma kaip galiojanti`);
+      expect(po.mygt, `${k}: prasidėjusi akcija be mygtuko „Į sąrašą“`);
+      expect(po.vk.every((x, i) => !i || po.vk[i - 1] <= x), `${k}: galiojančios akcijos nesurikiuotos pagal kainą`);
+      expect(po.best && po.bestP === po.pirmP, `${k}: viršuje ne pigiausia galiojanti akcija`);
+      expect(!/dar neprasidėjo/.test(po.tekstas) || po.bus.length, `${k}: 00:01 dar rašoma „dar neprasidėjo“`);
+      if (++tikrinta >= 5) break;
+    }
+    if (!tikrinta) console.log('      (šiuo metu nėra puslapio su būsima akcija, nėra ką tikrinti)');
+  });
+
   await test('„Į sąrašą“ įdeda prekę į Mano sąrašą pagrindiniame puslapyje', async () => {
     const p = await newPage(); await p.clock.setFixedTime(new Date(laikas));
     const k = psl.find(x => /class="add"/.test(fs.readFileSync(failas(x), 'utf8')));

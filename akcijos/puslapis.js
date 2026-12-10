@@ -1,4 +1,4 @@
-/* Prekių puslapiai: paslepia po 23:00 pasibaigusias akcijas ir valdo mygtuką „Į sąrašą“.
+/* Prekių puslapiai: nuo 00:00 parodo tą dieną prasidėjusias akcijas, paslepia po 23:00 pasibaigusias ir valdo mygtuką „Į sąrašą“.
    Sąrašas tas pats kaip pagrindiniame puslapyje (localStorage 'pg2', laukas own). */
 (function () {
   function dabarLT() {
@@ -9,28 +9,48 @@
   }
   var n = dabarLT();
   function baigesi(iki) { return !!iki && (iki < n.d || (iki === n.d && n.h >= 23)); }
+  function prasidejo(nuo) { return !nuo || nuo <= n.d; } // akcija prasideda savo dieną nuo 00:00
   var roots = [].slice.call(document.querySelectorAll('section[data-p]'));
   if (!roots.length) roots = [document];
   roots.forEach(function (R) {
+    var sar = R.querySelector('.dabar'), keista = false;
+    // prasidėjusios akcijos iš „Prasidės netrukus“ keliauja į „Dabar akcijoje“
+    [].slice.call(R.querySelectorAll('.bus .row')).forEach(function (r) {
+      if (baigesi(r.dataset.iki)) { r.remove(); return; }
+      if (!prasidejo(r.dataset.nuo) || !sar) return;
+      var sp = r.querySelector('span[data-be]'); if (sp) sp.textContent = sp.dataset.be;
+      var b = r.querySelector('.add'); if (b) b.hidden = false;
+      sar.appendChild(r); keista = true;
+    });
+    var bb = R.querySelector('.blk-bus'); if (bb && !bb.querySelector('.row')) bb.hidden = true;
     var left = [];
-    [].slice.call(R.querySelectorAll('.dabar .row')).forEach(function (r) { if (baigesi(r.dataset.iki)) r.remove(); else left.push(r); });
-    var best = R.querySelector('.best-now');
-    if (best && baigesi(best.dataset.iki)) {
+    if (sar) [].slice.call(sar.querySelectorAll('.row')).forEach(function (r) { if (baigesi(r.dataset.iki)) { r.remove(); keista = true; } else left.push(r); });
+    if (keista) {
+      left.sort(function (a, b) { return (+a.dataset.vk) - (+b.dataset.vk); });
+      left.forEach(function (r) { sar.appendChild(r); });
+    }
+    var best = R.querySelector('.best-now'), nera = R.querySelector('.best-nera');
+    if (best && (keista || baigesi(best.dataset.iki))) {
       if (left.length) {
         var f = left[0];
-        best.querySelector('b').textContent = f.dataset.n;
-        best.querySelector('strong').textContent = f.dataset.p;
-        best.querySelector('.big span').textContent = f.dataset.v;
-        best.querySelector('p').textContent = f.dataset.g;
-        var v = best.querySelector('.verd'); if (v) v.remove();
+        if (best.hidden || best.querySelector('b').textContent !== f.dataset.n || best.querySelector('strong').textContent !== f.dataset.p) {
+          best.querySelector('b').textContent = f.dataset.n;
+          best.querySelector('strong').textContent = f.dataset.p;
+          best.querySelector('.big span').textContent = f.dataset.v;
+          best.querySelector('p').textContent = f.dataset.g;
+          best.dataset.iki = f.dataset.iki;
+          var v = best.querySelector('.verd'); if (v) v.remove();
+        }
+        best.hidden = false; if (nera) nera.hidden = true;
       } else {
-        best.hidden = true;
-        var nera = R.querySelector('.best-nera'); if (nera) nera.hidden = false;
+        best.hidden = true; if (nera) nera.hidden = false;
       }
     }
-    var blk = R.querySelector('.blk-dabar'); if (blk && !left.length) blk.hidden = true;
-    [].slice.call(R.querySelectorAll('tr.now')).forEach(function (tr) {
-      if (baigesi(tr.dataset.iki)) { tr.classList.remove('now'); var l = tr.querySelector('.lbl'); if (l) l.remove(); }
+    var blk = R.querySelector('.blk-dabar'); if (blk) blk.hidden = !left.length;
+    [].slice.call(R.querySelectorAll('tr[data-iki]')).forEach(function (tr) {
+      var l;
+      if (baigesi(tr.dataset.iki)) { tr.classList.remove('now'); l = tr.querySelector('.lbl, .neprasid'); if (l) l.remove(); }
+      else if (prasidejo(tr.dataset.nuo) && (l = tr.querySelector('.neprasid'))) { tr.classList.add('now'); l.className = 'lbl'; l.textContent = 'dabar'; }
     });
     [].slice.call(R.querySelectorAll('.say[data-iki]')).forEach(function (p) { if (baigesi(p.dataset.iki)) p.remove(); });
   });
