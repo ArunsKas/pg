@@ -3,7 +3,7 @@
   "private": true,
   "description": "Prekių gido svetainė (GitHub Pages). Testai: npm test",
   "scripts": {
-    "test": "node testai/testai.js"
+    "test": "node testai/testai.js && node testai/puslapiai.js"
   },
   "devDependencies": {
     "playwright": "1.63.0"

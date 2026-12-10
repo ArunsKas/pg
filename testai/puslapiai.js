@@ -1,0 +1,160 @@
+// Prekių puslapių (/akcijos/...) testai. Paleidimas: node testai/puslapiai.js
+// Tikrina: visi sitemap puslapiai yra, rodyklės nuorodos veikia, telefono ekrane niekas neišlenda,
+// pasibaigusios akcijos nerodomos kaip galiojančios (ir po 23:00 pasislepia), „Į sąrašą“ pasiekia Mano sąrašą.
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const {chromium, devices} = require('playwright');
+const isdestymas = require('./isdestymas');
+
+const ROOT = path.resolve(__dirname, '..');
+const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.xml': 'text/xml'};
+let ok = 0, fail = 0;
+async function test(name, fn) {
+  try { await fn(); ok++; console.log('  ✓ ' + name); }
+  catch (e) { fail++; console.log('  ✗ ' + name + '\n      ' + String(e.message || e).split('\n').slice(0, 12).join('\n      ')); }
+}
+const expect = (c, m) => { if (!c) throw new Error(m); };
+function serve() {
+  const srv = http.createServer((req, res) => {
+    let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0].split('#')[0]));
+    if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+    if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+    if (!fs.existsSync(f)) { res.writeHead(404); return res.end('nėra'); }
+    res.writeHead(200, {'content-type': TYPES[path.extname(f)] || 'application/octet-stream'});
+    res.end(fs.readFileSync(f));
+  });
+  return new Promise(r => srv.listen(0, '127.0.0.1', () => r(srv)));
+}
+
+(async () => {
+  console.log('Prekių puslapiai');
+  const sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+  const keliai = [...sm.matchAll(/<loc>https:\/\/prekiugidas\.lt(\/[^<]*)<\/loc>/g)].map(m => m[1]);
+  const psl = keliai.filter(k => /^\/akcijos\/[a-z0-9-]+\/$/.test(k));
+  const sukurta = (sm.match(/<lastmod>([\d-]+)</) || [])[1];
+  const failas = k => path.join(ROOT, k, 'index.html');
+
+  await test(`sitemap.xml: ${psl.length} prekių puslapių, visi failai yra`, async () => {
+    expect(psl.length >= 20, 'per mažai puslapių: ' + psl.length);
+    expect(keliai.includes('/') && keliai.includes('/akcijos/'), 'trūksta pradžios arba rodyklės');
+    for (const k of keliai) expect(fs.existsSync(failas(k)), 'nėra failo ' + k);
+    const yra = fs.readdirSync(path.join(ROOT, 'akcijos')).filter(x => fs.statSync(path.join(ROOT, 'akcijos', x)).isDirectory());
+    for (const x of yra) expect(psl.includes(`/akcijos/${x}/`), 'puslapio nėra sitemap: ' + x);
+  });
+
+  await test('Kiekvienas puslapis turi pavadinimą, aprašą ir savo nuolatinį adresą', async () => {
+    const titles = new Set();
+    for (const k of ['/akcijos/', ...psl]) {
+      const h = fs.readFileSync(failas(k), 'utf8');
+      const t = (h.match(/<title>([^<]+)</) || [])[1];
+      expect(t && !titles.has(t), 'nėra arba kartojasi <title>: ' + k); titles.add(t);
+      expect(/<meta name="description" content="[^"]{50,}"/.test(h), 'nėra aprašo: ' + k);
+      expect(h.includes(`<link rel="canonical" href="https://prekiugidas.lt${k}">`), 'blogas canonical: ' + k);
+      expect((h.match(/<h1/g) || []).length === 1, 'turi būti viena h1: ' + k);
+    }
+  });
+
+  await test('Tarp galiojančių akcijų nėra pasibaigusių (pagal sukūrimo dieną)', async () => {
+    expect(sukurta, 'sitemap be datos');
+    for (const k of psl) {
+      const h = fs.readFileSync(failas(k), 'utf8');
+      const d = h.slice(h.indexOf('blk-dabar') < 0 ? h.length : h.indexOf('blk-dabar'));
+      const dab = d.slice(0, d.indexOf('</section>') < 0 ? d.length : d.indexOf('</section>'));
+      for (const m of h.matchAll(/class="best best-now" data-iki="([\d-]+)"/g)) expect(m[1] >= sukurta, `${k}: pigiausia akcija baigėsi ${m[1]}`);
+      for (const m of dab.matchAll(/class="row[^"]*"[^>]*data-iki="([\d-]+)"/g)) expect(m[1] >= sukurta, `${k}: rodoma akcija baigėsi ${m[1]}`);
+    }
+  });
+
+  const srv = await serve();
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const browser = await chromium.launch();
+  const klaidos = [];
+  const newPage = async (opt = {}) => {
+    const ctx = await browser.newContext({...devices['Pixel 7'], locale: 'lt-LT', timezoneId: 'Europe/Vilnius', ...opt});
+    await ctx.route(u => !u.href.startsWith(base), r => r.abort()); // be šriftų ir apskaitos iš interneto
+    const p = await ctx.newPage();
+    p.on('pageerror', e => klaidos.push(p.url() + ': ' + e.message));
+    return p;
+  };
+  const laikas = sukurta + 'T10:00:00Z';
+
+  await test('Rodyklės nuorodos atidaro prekių puslapius', async () => {
+    const p = await newPage(); await p.clock.setFixedTime(new Date(laikas));
+    await p.goto(base + '/akcijos/');
+    const hrefs = await p.locator('a.row.lnk').evaluateAll(a => a.map(x => x.getAttribute('href')));
+    expect(hrefs.length === psl.length, `rodyklėje ${hrefs.length}, sitemap ${psl.length}`);
+    for (const h of hrefs) expect(psl.includes(h), 'rodyklė veda į nesamą puslapį ' + h);
+    await p.locator('a.row.lnk').first().click(); await p.waitForSelector('h1');
+    expect(/^\/akcijos\/[a-z0-9-]+\/$/.test(new URL(p.url()).pathname), 'neatsidarė prekės puslapis');
+    await p.context().close();
+  });
+
+  await test('Telefono ekrane niekas neišlenda ir neužlipa (visi puslapiai, 320 ir 412 px)', async () => {
+    const bedos = [];
+    for (const w of [320, 412]) {
+      const p = await newPage({viewport: {width: w, height: 800}}); await p.clock.setFixedTime(new Date(laikas));
+      for (const k of ['/akcijos/', ...psl]) {
+        await p.goto(base + k);
+        const sw = await p.evaluate(() => document.documentElement.scrollWidth);
+        if (sw > w + 1) bedos.push(`${k} ${w}px: puslapis platesnis už ekraną (${sw})`);
+        for (const b of await p.evaluate(isdestymas)) bedos.push(`${k} ${w}px: ${b}`);
+      }
+      await p.context().close();
+    }
+    expect(!bedos.length, bedos.length + ' bėdos:\n' + bedos.slice(0, 10).join('\n'));
+  });
+
+  await test('Po 23:00 paskutinę dieną akcija nebeberodoma kaip galiojanti', async () => {
+    let tikrinta = 0;
+    for (const k of psl) {
+      const h = fs.readFileSync(failas(k), 'utf8');
+      const m = h.match(/class="best best-now" data-iki="([\d-]+)"/); if (!m) continue;
+      const iki = m[1];
+      const atverti = async utc => {
+        const p = await newPage(); await p.clock.setFixedTime(new Date(utc)); await p.goto(base + k);
+        const r = await p.evaluate(() => ({
+          best: (document.querySelector('.best-now:not([hidden]) b') || {}).textContent || '',
+          bestIki: (document.querySelector('.best-now:not([hidden])') || {dataset: {}}).dataset.iki,
+          eil: [...document.querySelectorAll('.dabar .row')].map(r => r.dataset.iki)}));
+        await p.context().close(); return r;
+      };
+      const pries = await atverti(iki + 'T20:59:00Z'), po = await atverti(iki + 'T21:01:00Z'); // 22:59 ir 23:01 Lietuvos laiku
+      expect(pries.eil.includes(iki), `${k}: 22:59 akcija jau paslėpta`);
+      expect(!po.eil.some(x => x <= iki), `${k}: 23:01 dar rodoma pasibaigusi akcija`);
+      expect(po.best !== pries.best || !po.best, `${k}: 23:01 viršuje dar ta pati akcija`);
+      if (++tikrinta >= 6) break;
+    }
+    expect(tikrinta >= 3, 'patikrinta per mažai puslapių');
+  });
+
+  await test('„Į sąrašą“ įdeda prekę į Mano sąrašą pagrindiniame puslapyje', async () => {
+    const p = await newPage(); await p.clock.setFixedTime(new Date(laikas));
+    const k = psl.find(x => /class="add"/.test(fs.readFileSync(failas(x), 'utf8')));
+    expect(k, 'nėra puslapio su mygtuku');
+    await p.goto(base + k);
+    const b = p.locator('.add').first(); const txt = await b.getAttribute('data-txt');
+    await b.click();
+    expect((await b.textContent()).includes('Sąraše'), 'mygtukas nepasikeitė');
+    await p.goto(base + '/#mano'); await p.waitForSelector('#view h1');
+    expect((await p.locator('#view').textContent()).includes(txt), 'prekės nėra Mano sąraše: ' + txt);
+    await p.goto(base + k);
+    expect((await p.locator('.add').first().textContent()).includes('Sąraše'), 'grįžus mygtukas neprisimena');
+    await p.locator('.add').first().click();
+    const own = await p.evaluate(() => JSON.parse(localStorage.getItem('pg2')).own);
+    expect(!own.some(x => x.txt === txt), 'antras paspaudimas neišėmė');
+    await p.context().close();
+  });
+
+  await test('Pradžios puslapyje yra nuoroda į prekių kainas', async () => {
+    const p = await newPage(); await p.goto(base + '/'); await p.waitForSelector('#kainos');
+    await p.locator('#kainos').click(); await p.waitForSelector('a.row.lnk');
+    await p.context().close();
+  });
+
+  await test('Konsolėje nėra klaidų', async () => expect(!klaidos.length, klaidos.slice(0, 5).join('; ')));
+
+  await browser.close(); srv.close();
+  console.log(`\n${fail ? '✗' : '✓'} Praėjo ${ok}, nepavyko ${fail}`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
