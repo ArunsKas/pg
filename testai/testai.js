@@ -342,7 +342,7 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     await p.context().close();
   });
 
-  await test('Paieška nemaišo rūšių: „pienas“ neranda pieniškų dešrelių, „kava“ randa „kavos“', async () => {
+  await test('Paieška nemaišo rūšių: „pienas“ neranda pieniškų dešrelių, „sviestas“ – šviesios duonos, „kava“ randa „kavos“', async () => {
     const p = await newPage();
     await p.goto(base + '/'); await p.waitForSelector('.set');
     const names = async q => { await p.fill('#q', q); await p.waitForTimeout(150); return (await p.locator('#res .row').allTextContents()).map(t => t.toLowerCase()); };
@@ -350,6 +350,9 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     expect(!pien.some(t => /pienišk|pienel/.test(t)), 'rado: ' + pien.filter(t => /pienišk|pienel/.test(t)).join('; '));
     if (all.some(x => /kavos/i.test(x.preke) && x.iki >= day)) expect((await names('kava')).some(t => t.includes('kavos')), '„kava“ nerado „kavos“');
     expect((await names('svie')).length > 0, 'nebaigtas žodis nieko neranda');
+    const sv = await names('sviestas');
+    expect(!sv.some(t => /šviesi/.test(t)), '„sviestas“ rado: ' + sv.filter(t => /šviesi/.test(t)).join('; '));
+    if (all.some(x => /kiaušin/i.test(x.preke) && x.iki >= day)) expect((await names('kiausiniai')).some(t => t.includes('kiaušin')), '„kiausiniai“ (be š) nerado kiaušinių');
     await p.context().close();
   });
 
