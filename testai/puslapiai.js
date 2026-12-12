@@ -144,7 +144,8 @@ function serve() {
           best: !!document.querySelector('.best-now:not([hidden]) b'),
           bestP: (document.querySelector('.best-now:not([hidden]) strong') || {}).textContent,
           pirmP: (document.querySelector('.dabar .row') || {dataset: {}}).dataset.p,
-          tekstas: document.body.innerText}), nuo);
+          tekstas: document.body.innerText,
+          neprasid: [...document.querySelectorAll('.neprasid')].map(e => (e.closest('[data-nuo]') || {dataset: {}}).dataset.nuo)}), nuo);
         await p.context().close(); return r;
       };
       const d0 = new Date(nuo + 'T00:00:00Z');
@@ -155,7 +156,8 @@ function serve() {
       expect(po.mygt, `${k}: prasidėjusi akcija be mygtuko „Į sąrašą“`);
       expect(po.vk.every((x, i) => !i || po.vk[i - 1] <= x), `${k}: galiojančios akcijos nesurikiuotos pagal kainą`);
       expect(po.best && po.bestP === po.pirmP, `${k}: viršuje ne pigiausia galiojanti akcija`);
-      expect(!/dar neprasidėjo/.test(po.tekstas) || po.bus.length, `${k}: 00:01 dar rašoma „dar neprasidėjo“`);
+      // „dar neprasidėjo“ gali likti tik prie akcijų, kurios prasideda vėliau nei tikrinama diena
+      expect(po.neprasid.every(x => x && x > nuo), `${k}: 00:01 dar rašoma „dar neprasidėjo“ (${po.neprasid.filter(x => !x || x <= nuo).join(', ')})`);
       if (++tikrinta >= 5) break;
     }
     if (!tikrinta) console.log('      (šiuo metu nėra puslapio su būsima akcija, nėra ką tikrinti)');
