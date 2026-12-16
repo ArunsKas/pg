@@ -1,0 +1,93 @@
+{
+  "data": "2026-12-17",
+  "zyme": "Naujas leidinys",
+  "rodyti_iki": "2026-12-27",
+  "antraste": "Aibė: naujas leidinys iki sausio 5 d.",
+  "aprasas": "Aibės leidinys galioja beveik tris savaites. Atsirinkome tai, kas pigu kasdien perkamoms prekėms.",
+  "saltinis": "Kainos iš Aibės leidinio Nr. 24 (12.17–01.05). Parduotuvėje gali šiek tiek skirtis.",
+  "prekes": [
+    {
+      "tinklas": "Aibė",
+      "preke": "Obuoliai GALA 70+, II klasė",
+      "trumpai": "Obuoliai 1 kg",
+      "kiekis": "1 kg",
+      "kaina": "0,89 €",
+      "vieneto_kaina": "0,89 €/kg",
+      "nuo": "2026-12-17",
+      "iki": "2027-01-05",
+      "pastaba": "Ne visose Aibėse",
+      "grupe": "vaisiai"
+    },
+    {
+      "tinklas": "Aibė",
+      "preke": "Greipfrutai POMELO, II klasė",
+      "trumpai": "Pomelo 1 kg",
+      "kiekis": "1 kg",
+      "kaina": "1,19 €",
+      "vieneto_kaina": "1,19 €/kg",
+      "nuo": "2026-12-17",
+      "iki": "2027-01-05",
+      "pastaba": "Ne visose Aibėse",
+      "grupe": "vaisiai"
+    },
+    {
+      "tinklas": "Aibė",
+      "preke": "NAMINIS ROKIŠKIO pienas 2,5 %",
+      "trumpai": "Pienas 1 l",
+      "kiekis": "1 l",
+      "kaina": "1,19 €",
+      "sena_kaina": "1,29 €",
+      "vieneto_kaina": "1,19 €/l",
+      "nuo": "2026-12-17",
+      "iki": "2027-01-05",
+      "kortele": "JUMS kortelė",
+      "pastaba": "Be kortelės 1,29 €",
+      "grupe": "pienas",
+      "rusis": "pienas"
+    },
+    {
+      "tinklas": "Aibė",
+      "preke": "Kvietiniai miltai MALSENA 550D",
+      "trumpai": "Miltai 2 kg",
+      "kiekis": "2 kg",
+      "kaina": "1,59 €",
+      "sena_kaina": "1,79 €",
+      "vieneto_kaina": "0,80 €/kg",
+      "nuo": "2026-12-17",
+      "iki": "2027-01-05",
+      "kortele": "JUMS kortelė",
+      "pastaba": "Be kortelės 1,79 €",
+      "grupe": "bakaleja",
+      "rusis": "miltai"
+    },
+    {
+      "tinklas": "Aibė",
+      "preke": "Malta kava LAVAZZA CLUB",
+      "trumpai": "Kava Lavazza 250 g",
+      "kiekis": "250 g",
+      "kaina": "4,99 €",
+      "sena_kaina": "5,29 €",
+      "vieneto_kaina": "19,96 €/kg",
+      "nuo": "2026-12-17",
+      "iki": "2027-01-05",
+      "kortele": "JUMS kortelė",
+      "pastaba": "Be kortelės 5,29 €",
+      "grupe": "gerimai",
+      "rusis": "kava"
+    },
+    {
+      "tinklas": "Aibė",
+      "preke": "Tualetinis popierius GRITE FAMILY, 3 sl.",
+      "trumpai": "Tualetinis popierius 4 rit.",
+      "kiekis": "4 vnt.",
+      "kaina": "1,59 €",
+      "sena_kaina": "1,79 €",
+      "vieneto_kaina": "0,40 €/vnt.",
+      "nuo": "2026-12-17",
+      "iki": "2027-01-05",
+      "kortele": "JUMS kortelė",
+      "pastaba": "Be kortelės 1,79 €",
+      "grupe": "namams"
+    }
+  ]
+}
