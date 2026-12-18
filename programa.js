@@ -86,6 +86,8 @@ const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
 // bet ne ilgesnis daugiau nei viena raide (pienas ≠ pieniškos, pienelis). Visi taisyklės žodžiai turi būti pavadinime.
 const STOP = new Set('ir ar su be is iš su atrinkti atrinktos atrinktas atrinkta įvairių ivairiu rūšių rusiu rūšys rusys šviežias šviezias šviežia sviezia šviežios sviezios lietuviškos lietuviskos lietuviški lietuviski šaldyti saldyti šaldytos saldytos gaminiai produktai prekės prekes vnt kg ml pak maišas maisas rit skalb arba sveriamos sveriami rūšys rusys extra ekstra original classic klasikinis'.split(' ').map(w => fold(w)));
 const toks = s => fold(s).split(/[^a-z0-9]+/).filter(Boolean);
+// Paieškai: č, š, ž – atskiros raidės (sviestas ≠ šviesi), nosinės ir ilgosios balsės suvienodinamos (sūris = suris)
+const toksK = s => String(s || '').toLowerCase().replace(/[ąęėįųū]/g, c => 'aeeiuu'['ąęėįųū'.indexOf(c)]).split(/[^a-z0-9čšž]+/).filter(Boolean);
 const stem = w => w.length <= 4 ? w.slice(0, Math.max(3, w.length - 1)) : w.length <= 6 ? w.slice(0, w.length - 2) : w.slice(0, w.length - 3);
 const wordHit = (w, ts) => { const st = stem(w); return ts.some(t => t.startsWith(st) && t.length <= w.length + 1); };
 // Papildomos sąlygos (nebūtinos): riebumas %, dydis, žymės („be laktozės“), papildomi žodžiai („pupelės“)
@@ -358,22 +360,24 @@ function homeSoon() {
 // Paieška tarp atrinktų akcijų: tos pačios rūšies prekės rikiuojamos pagal kainą už kg, l ar vnt.
 function homeRes() {
   const box = $('#res'); if (!box) return;
-  const words = toks(home.q).filter(w => w.length > 1);
+  const words = toks(home.q).filter(w => w.length > 1), wordsK = toksK(home.q).filter(w => w.length > 1);
   homeSoon();
   if (!words.length) { box.innerHTML = '<p class="small" style="margin-top:8px">Parodysime, kuriame tinkle šią savaitę pigiausia pagal kainą už kilogramą, litrą ar vienetą.</p>'; return; }
   // Pirmiausia ieškome to paties žodžio kitomis galūnėmis (kava → kavos, sviestas → sviesto, bet pienas ≠ pieniškos).
   // Jei nieko neradome (pvz. žodis dar neparašytas iki galo: „svie“), ieškome pagal žodžio pradžią.
-  const pick = hit => {
+  // Pirmiausia tiksliai (su č, š, ž), tada be jų (kiausiniai → kiaušiniai), galiausiai pagal žodžio pradžią.
+  const pick = (hit, tk = toks, ws = words) => {
     const seenKey = new Map();
     for (const p of ALL) {
-      const ts = toks(p.preke + ' ' + (p.trumpai || ''));
-      if (!words.every(w => hit(w, ts))) continue;
+      const ts = tk(p.preke + ' ' + (p.trumpai || ''));
+      if (!ws.every(w => hit(w, ts))) continue;
       const k = p.tinklas + '|' + norm(p.preke) + '|' + p.kaina, o = seenKey.get(k);
       if (!o || (o.nuo > today && p.nuo <= today)) seenKey.set(k, p);
     }
     return [...seenKey.values()];
   };
-  let found = pick(wordHit), loose = false;
+  let found = pick(wordHit, toksK, wordsK), loose = false;
+  if (!found.length) found = pick(wordHit);
   if (!found.length) { found = pick((w, ts) => ts.some(t => t.startsWith(w))); loose = true; }
   if (!found.length) { box.innerHTML = `<div class="list empty"><b>Neradome</b>Šios savaitės atrinktose akcijose „${esc(home.q.trim())}“ nėra. Pabandyk parašyti trumpiau.</div>`; return; }
   const by = {}, other = [];
