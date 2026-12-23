@@ -79,3 +79,24 @@ footer{margin-top:28px;font-size:13.5px;font-weight:500;color:var(--k2);line-hei
 td:nth-child(2){overflow-wrap:anywhere}
 @media(max-width:360px){table{font-size:13px}td:first-child{padding-right:6px}td:last-child{padding-left:6px}td small{font-size:12px}}
 .upd{font-size:13.5px;font-weight:500;color:var(--mute);margin-top:6px}
+
+/* Tinklų puslapiai ir akcijų skaičius */
+.kiek{font-size:13.5px;font-weight:600;color:var(--k2);margin-top:2px}
+.tkl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tkl a{background:var(--w);border:var(--bd);border-radius:var(--rad);box-shadow:var(--sh);padding:12px 14px;text-decoration:none}
+.tkl a:active{background:#FAFAF7}
+.tkl span{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;line-height:1.2}
+.tkl .dot{width:12px;height:12px}
+.tkl small{display:block;font-size:13.5px;font-weight:600;color:var(--k2);margin-top:3px}
+.tkl.maz{grid-template-columns:repeat(3,1fr);gap:8px}
+.tkl.maz a{padding:11px 8px;border-radius:12px;box-shadow:none}
+.tkl.maz span{font-size:15px;justify-content:center;gap:6px}
+.tkl.maz a[aria-current]{background:var(--k);color:var(--w)}
+.viso{font-size:16px;font-weight:600;margin-top:18px}
+.viso b{font-weight:800}
+.kat h2 small{font-size:14px;font-weight:600;color:var(--k2);letter-spacing:0;white-space:nowrap}
+.pig .pr b{font-size:16px}
+.card>.row:has(+details:not([hidden])){border-bottom:1px solid var(--line)}
+summary{padding:14px 16px;font-size:15px;font-weight:700;cursor:pointer;text-align:center;list-style:none;text-decoration:underline;text-underline-offset:3px}
+summary::-webkit-details-marker{display:none}
+details[open] summary{display:none}
