@@ -275,9 +275,10 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     await p.fill('#fav-txt', 'sviestas 82 %'); await p.click('#fav-add button'); await p.waitForTimeout(150);
     let f = (await store(p)).fav[0];
     expect(f && f.w.join() === 'sviestas' && f.x.length === 1 && f.x[0].k === 'pct' && f.x[0].v === 82, 'blogai suprasta: ' + JSON.stringify(f));
-    const it = all.find(x => x.iki >= day && /%/.test(x.preke) && /sviest/i.test(x.preke));
-    if (it) {
-      const s2 = Object.keys(lists).find(s => lists[s].prekes.includes(it));
+    const tinka = x => x.iki >= day && /%/.test(x.preke) && /sviest/i.test(x.preke);
+    const s2 = Object.keys(lists).find(s => shown(lists[s]) && lists[s].prekes.some(tinka)); // paslėpto sąrašo atidaryti negalima
+    if (s2) {
+      const it = lists[s2].prekes.find(tinka);
       await p.goto(base + '/#s-' + s2); await p.waitForSelector('.seg'); await p.click('.seg button[data-v=list]');
       await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('pg2')); s.fav = []; localStorage.setItem('pg2', JSON.stringify(s)); });
       await p.reload(); await p.waitForSelector('.row');

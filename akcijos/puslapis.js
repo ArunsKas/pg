@@ -13,6 +13,15 @@
   var roots = [].slice.call(document.querySelectorAll('section[data-p]'));
   if (!roots.length) roots = [document];
   roots.forEach(function (R) {
+    // visų prekių sąrašas: prie prekės rodoma pigiausia šiuo metu galiojanti akcija (data-ak surikiuota nuo pigiausios)
+    [].slice.call(R.querySelectorAll('a.lnk[data-ak]')).forEach(function (a) {
+      var g = JSON.parse(a.dataset.ak).filter(function (x) { return prasidejo(x[0]) && !baigesi(x[1]); })[0];
+      var pr = a.querySelector('.pr'), s = document.createElement('small');
+      pr.textContent = '';
+      if (g) { var b = document.createElement('b'); b.textContent = g[2]; pr.appendChild(b); }
+      s.textContent = g ? g[3] : 'šiandien akcijos nėra';
+      pr.appendChild(s);
+    });
     var sar = R.querySelector('.dabar'), keista = false;
     // prasidėjusios akcijos iš „Prasidės netrukus“ keliauja į „Dabar akcijoje“
     [].slice.call(R.querySelectorAll('.bus .row')).forEach(function (r) {

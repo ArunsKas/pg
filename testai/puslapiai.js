@@ -90,6 +90,35 @@ function serve() {
     await p.context().close();
   });
 
+  await test('Visų prekių sąraše kaina visada galiojanti ir sutampa su prekės puslapiu', async () => {
+    const po = (n, val) => new Date(Date.parse(sukurta + 'T00:00:00Z') + n * 864e5 + val * 3600e3).toISOString();
+    const laikai = [po(0, 10), po(0, 21.02), po(4, 21.02), po(5, 10), po(60, 10)]; // 21:01 UTC = 23:01 Lietuvos laiku
+    const bedos = []; let keitesi = 0, pirmas = null;
+    await Promise.all(laikai.map(async (utc, i) => {
+      const p = await newPage(); await p.clock.setFixedTime(new Date(utc));
+      const diena = utc.slice(0, 10), vakaras = utc.slice(11, 13) === '21';
+      await p.goto(base + '/akcijos/');
+      const eil = await p.locator('a.row.lnk').evaluateAll(a => a.map(x => ({
+        k: x.getAttribute('href'), kaina: (x.querySelector('.pr b') || {}).textContent || '', kur: x.querySelector('.pr small').textContent,
+        ak: JSON.parse(x.dataset.ak)})));
+      if (i === 0) pirmas = eil;
+      for (const e of eil) {
+        await p.goto(base + e.k, {waitUntil: 'domcontentloaded'});
+        const b = await p.evaluate(() => { const x = document.querySelector('.best-now:not([hidden])');
+          return x && {iki: x.dataset.iki, v: x.querySelector('.big span').textContent, t: x.querySelector('b').textContent.split(':')[0]}; });
+        if (!b) { if (e.kaina || e.kur !== 'šiandien akcijos nėra') bedos.push(`${utc} ${e.k}: sąraše „${e.kaina} ${e.kur}“, puslapyje akcijos nėra`); continue; }
+        const sk = s => (s.match(/\d+,\d+/) || [])[0];
+        if (b.iki < diena || (vakaras && b.iki === diena)) bedos.push(`${utc} ${e.k}: akcija baigėsi ${b.iki}`);
+        if (sk(e.kaina) !== sk(b.v) || e.kur !== `${b.t}, iki ${b.iki.slice(5).replace('-', '.')}`) bedos.push(`${utc} ${e.k}: sąraše „${e.kaina} ${e.kur}“, puslapyje „${b.t} ${b.v} iki ${b.iki}“`);
+      }
+      if (i === 4) keitesi = eil.filter(e => !e.kaina).length;
+      await p.context().close();
+    }));
+    expect(!bedos.length, bedos.length + ' bėdos:\n' + bedos.slice(0, 10).join('\n'));
+    expect(pirmas.some(e => e.kaina), 'sąraše nėra nė vienos kainos');
+    expect(keitesi === psl.length, 'po dviejų mėnesių dar rodomos kainos');
+  });
+
   await test('Telefono ekrane niekas neišlenda ir neužlipa (visi puslapiai, 320 ir 412 px)', async () => {
     const bedos = [];
     for (const w of [320, 412]) {
