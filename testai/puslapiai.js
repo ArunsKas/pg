@@ -31,21 +31,24 @@ function serve() {
   console.log('Prekių puslapiai');
   const sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
   const keliai = [...sm.matchAll(/<loc>https:\/\/prekiugidas\.lt(\/[^<]*)<\/loc>/g)].map(m => m[1]);
-  const psl = keliai.filter(k => /^\/akcijos\/[a-z0-9-]+\/$/.test(k));
+  const TINKLAI = ['maxima', 'lidl', 'iki', 'rimi', 'norfa', 'aibe'].map(x => `/akcijos/${x}/`);
+  const visi = keliai.filter(k => /^\/akcijos\/[a-z0-9-]+\/$/.test(k));
+  const psl = visi.filter(k => !TINKLAI.includes(k)), tnk = visi.filter(k => TINKLAI.includes(k)); // prekių ir tinklų puslapiai
   const sukurta = (sm.match(/<lastmod>([\d-]+)</) || [])[1];
   const failas = k => path.join(ROOT, k, 'index.html');
 
-  await test(`sitemap.xml: ${psl.length} prekių puslapių, visi failai yra`, async () => {
+  await test(`sitemap.xml: ${psl.length} prekių ir ${tnk.length} tinklų puslapiai, visi failai yra`, async () => {
     expect(psl.length >= 20, 'per mažai puslapių: ' + psl.length);
+    expect(tnk.length >= 1, 'nėra tinklų puslapių');
     expect(keliai.includes('/') && keliai.includes('/akcijos/'), 'trūksta pradžios arba rodyklės');
     for (const k of keliai) expect(fs.existsSync(failas(k)), 'nėra failo ' + k);
     const yra = fs.readdirSync(path.join(ROOT, 'akcijos')).filter(x => fs.statSync(path.join(ROOT, 'akcijos', x)).isDirectory());
-    for (const x of yra) expect(psl.includes(`/akcijos/${x}/`), 'puslapio nėra sitemap: ' + x);
+    for (const x of yra) expect(visi.includes(`/akcijos/${x}/`), 'puslapio nėra sitemap: ' + x);
   });
 
   await test('Kiekvienas puslapis turi pavadinimą, aprašą ir savo nuolatinį adresą', async () => {
     const titles = new Set();
-    for (const k of ['/akcijos/', ...psl]) {
+    for (const k of ['/akcijos/', ...visi]) {
       const h = fs.readFileSync(failas(k), 'utf8');
       const t = (h.match(/<title>([^<]+)</) || [])[1];
       expect(t && !titles.has(t), 'nėra arba kartojasi <title>: ' + k); titles.add(t);
@@ -119,14 +122,92 @@ function serve() {
     expect(keitesi === psl.length, 'po dviejų mėnesių dar rodomos kainos');
   });
 
+  const po = (n, val) => new Date(Date.parse(sukurta + 'T00:00:00Z') + n * 864e5 + val * 3600e3).toISOString();
+  // šiandien, 23:59 ir 00:01 Lietuvos laiku po kelių dienų, ir po dviejų mėnesių, kai viskas pasibaigę
+  const LAIKAI = [po(0, 10), po(0, 22.02), po(3, 22.02), po(4, 21.98), po(4, 22.02), po(60, 10)];
+  const zodis = n => n + (n % 10 === 1 && n % 100 !== 11 ? ' akcija' : n % 10 === 0 || (n % 100 > 10 && n % 100 < 20) ? ' akcijų' : ' akcijos');
+
+  await test('Akcijų skaičius prie kiekvienos prekės sutampa su prekės puslapiu', async () => {
+    const bedos = [];
+    await Promise.all(LAIKAI.map(async utc => {
+      const p = await newPage(); await p.clock.setFixedTime(new Date(utc));
+      await p.goto(base + '/akcijos/');
+      const eil = await p.locator('a.row.lnk').evaluateAll(a => a.map(x => [x.getAttribute('href'), x.querySelector('.kiek').hidden ? '' : x.querySelector('.kiek').textContent]));
+      for (const [k, t] of eil) {
+        await p.goto(base + k, {waitUntil: 'domcontentloaded'});
+        const n = await p.evaluate(() => [...document.querySelectorAll('.blk-dabar:not([hidden]) .dabar .row')].filter(r => !/įprasta kaina/.test(r.textContent)).length);
+        if (t !== (n ? zodis(n) : '')) bedos.push(`${utc} ${k}: sąraše „${t}“, puslapyje ${n}`);
+      }
+      await p.context().close();
+    }));
+    expect(!bedos.length, bedos.length + ' bėdos:\n' + bedos.slice(0, 10).join('\n'));
+  });
+
+  await test('Tinklų puslapiai: tik galiojančios akcijos, skaičiai sutampa, „pigiausia“ sutampa su prekės puslapiu', async () => {
+    const bedos = [];
+    await Promise.all(LAIKAI.map(async (utc, i) => {
+      const p = await newPage(); await p.clock.setFixedTime(new Date(utc));
+      const diena = new Date(Date.parse(utc) + 2 * 3600e3).toISOString().slice(0, 10);
+      await p.goto(base + '/akcijos/');
+      const ply = await p.locator('.tkl a').evaluateAll(a => a.map(x => [x.getAttribute('href'), x.querySelector('small').textContent]));
+      if (ply.map(x => x[0]).sort().join() !== [...tnk].sort().join()) bedos.push('rodyklėje ne visi tinklai: ' + ply.map(x => x[0]));
+      for (const [k, t] of ply) {
+        await p.goto(base + k, {waitUntil: 'domcontentloaded'});
+        const r = await p.evaluate(() => ({
+          viso: document.querySelector('.viso b').textContent,
+          nera: !document.querySelector('.kat-nera').hidden,
+          eil: [...document.querySelectorAll('.kat .row')].map(r => [r.dataset.nuo, r.dataset.iki, r.querySelector('.add').hidden]),
+          kat: [...document.querySelectorAll('.kat:not([hidden])')].map(e => [e.querySelector('h2 small').textContent,
+            [...e.querySelectorAll('.row')].map(r => r.dataset.nuo), (e.querySelector('details:not([hidden]) summary') || {}).textContent, e.querySelectorAll('details .row').length]),
+          pig: [...document.querySelectorAll('.blk-pig:not([hidden]) a.pig:not([hidden])')].map(a => [a.getAttribute('href'), a.dataset.tk, a.querySelector('b').textContent, a.querySelector('small').textContent])}));
+        const v = `${utc} ${k}: `, dab = r.eil.filter(x => x[0] <= diena);
+        if (r.eil.some(x => x[1] < diena)) bedos.push(v + 'rodoma pasibaigusi akcija');
+        if (r.viso !== zodis(dab.length) || t !== r.viso) bedos.push(v + `rodyklėje „${t}“, viršuje „${r.viso}“, eilučių ${dab.length}`);
+        if (r.nera !== !dab.length) bedos.push(v + 'blogas pranešimas, kad akcijų nėra');
+        if (r.eil.some(x => x[2] !== x[0] > diena)) bedos.push(v + '„Į sąrašą“ mygtukas tik prie galiojančių');
+        for (const [n, nuo, dar, det] of r.kat) {
+          if (n !== zodis(nuo.filter(x => x <= diena).length)) bedos.push(v + 'blogas grupės skaičius ' + n);
+          if ((dar || '') !== (det ? 'Rodyti dar ' + det : '')) bedos.push(v + `„${dar}“, o paslėpta ${det}`);
+          if (nuo.some((x, j) => j && nuo[j - 1] > diena && x <= diena)) bedos.push(v + 'neprasidėjusi akcija aukščiau galiojančios');
+        }
+        if (!i && !dab.length) bedos.push(v + 'tuščias puslapis sukūrimo dieną');
+        for (const [href, tk, kaina, iki] of r.pig) {
+          await p.goto(base + href, {waitUntil: 'domcontentloaded'});
+          const b = await p.evaluate(tk => { const m = Math.min(...[...document.querySelectorAll('.dabar .row')].map(r => +(+r.dataset.vk).toFixed(2)));
+            return {best: document.querySelector('.best-now:not([hidden]) .big span').textContent,
+              yra: [...document.querySelectorAll('.dabar .row')].some(r => r.dataset.n.startsWith(tk + ':') && +(+r.dataset.vk).toFixed(2) === m)}; }, tk);
+          const sk = s => (s.match(/\d+,\d+/) || [])[0];
+          if (!b.yra || sk(b.best) !== sk(kaina)) bedos.push(v + `„pigiausia“ ${href} ${kaina} ${iki}, o prekės puslapyje ${b.best}`);
+        }
+      }
+      await p.context().close();
+    }));
+    expect(!bedos.length, bedos.length + ' bėdos:\n' + bedos.slice(0, 10).join('\n'));
+  });
+
+  await test('Tinklo puslapyje „Rodyti dar“ atidaro likusias akcijas, „Į sąrašą“ veikia', async () => {
+    const p = await newPage(); await p.clock.setFixedTime(new Date(laikas));
+    await p.goto(base + tnk[0]);
+    const kat = p.locator('.kat:has(details)').first();
+    const r = kat.locator('details .row').first();
+    expect(!(await r.isVisible()), 'likusios akcijos turi būti suskleistos');
+    await kat.locator('summary').click();
+    expect(await r.isVisible(), 'paspaudus neatsidarė');
+    const b = r.locator('.add'); const txt = await b.getAttribute('data-txt'); await b.click();
+    await p.goto(base + '/#mano'); await p.waitForSelector('#view h1');
+    expect((await p.locator('#view').textContent()).includes(txt), 'prekės nėra Mano sąraše: ' + txt);
+    await p.context().close();
+  });
+
   await test('Telefono ekrane niekas neišlenda ir neužlipa (visi puslapiai, 320 ir 412 px)', async () => {
     const bedos = [];
     for (const w of [320, 412]) {
       const p = await newPage({viewport: {width: w, height: 800}}); await p.clock.setFixedTime(new Date(laikas));
-      for (const k of ['/akcijos/', ...psl]) {
+      for (const k of ['/akcijos/', ...visi]) {
         await p.goto(base + k);
         const sw = await p.evaluate(() => document.documentElement.scrollWidth);
         if (sw > w + 1) bedos.push(`${k} ${w}px: puslapis platesnis už ekraną (${sw})`);
+        await p.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
         for (const b of await p.evaluate(isdestymas)) bedos.push(`${k} ${w}px: ${b}`);
       }
       await p.context().close();

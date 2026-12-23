@@ -10,18 +10,61 @@
   var siandien = dabarLT(); // akcija galioja visą paskutinę dieną, iki 00:00 Lietuvos laiku
   function baigesi(iki) { return !!iki && iki < siandien; }
   function prasidejo(nuo) { return !nuo || nuo <= siandien; } // akcija prasideda savo dieną nuo 00:00
+  function galioja(x) { return prasidejo(x[0]) && !baigesi(x[1]); }
+  function akciju(n) { return n + (n % 10 === 1 && n % 100 !== 11 ? ' akcija' : n % 10 === 0 || (n % 100 > 10 && n % 100 < 20) ? ' akcijų' : ' akcijos'); }
   var roots = [].slice.call(document.querySelectorAll('section[data-p]'));
   if (!roots.length) roots = [document];
   roots.forEach(function (R) {
     // visų prekių sąrašas: prie prekės rodoma pigiausia šiuo metu galiojanti akcija (data-ak surikiuota nuo pigiausios)
     [].slice.call(R.querySelectorAll('a.lnk[data-ak]')).forEach(function (a) {
-      var g = JSON.parse(a.dataset.ak).filter(function (x) { return prasidejo(x[0]) && !baigesi(x[1]); })[0];
+      var visos = JSON.parse(a.dataset.ak).filter(galioja), g = visos[0];
+      var k = a.querySelector('.kiek'), n = visos.filter(function (x) { return x[4]; }).length; // be „įprasta kaina“
+      if (k) { k.textContent = akciju(n); k.hidden = !n; }
       var pr = a.querySelector('.pr'), s = document.createElement('small');
       pr.textContent = '';
       if (g) { var b = document.createElement('b'); b.textContent = g[2]; pr.appendChild(b); }
       s.textContent = g ? g[3] : 'šiandien akcijos nėra';
       pr.appendChild(s);
     });
+    // tinklų puslapiai: kiek akcijų galioja šiandien
+    [].slice.call(R.querySelectorAll('[data-kiek]')).forEach(function (e) {
+      e.textContent = akciju(JSON.parse(e.dataset.kiek).filter(galioja).reduce(function (s, x) { return s + x[2]; }, 0));
+    });
+    // „Čia pigiausia“: rodoma, tik jei šiandien šio tinklo kaina mažiausia ir yra su kuo lyginti
+    [].slice.call(R.querySelectorAll('.blk-pig')).forEach(function (blk) {
+      var yra = false;
+      [].slice.call(blk.querySelectorAll('a.pig')).forEach(function (a) {
+        var v = JSON.parse(a.dataset.pig).filter(galioja), p = v.filter(function (y) { return y[4]; }), tk = a.dataset.tk;
+        var m = Math.min.apply(null, p.map(function (y) { return y[3]; }));
+        var x = p.filter(function (y) { return y[2] === tk && y[3] === m; })[0];
+        if (!p.some(function (y) { return y[2] !== p[0][2]; }) || v.some(function (y) { return y[3] < m && y[2] !== tk; })) x = null;
+        a.hidden = !x; if (!x) return;
+        yra = true;
+        a.querySelector('.pr b').textContent = 'nuo ' + x[3].toFixed(2).replace('.', ',') + ' ' + a.dataset.vnt;
+        a.querySelector('.pr small').textContent = 'iki ' + x[1].slice(5).replace('-', '.');
+      });
+      blk.hidden = !yra;
+    });
+    // prekių grupės tinklo puslapyje: pasibaigusios išimamos, prasidėjusios pakyla prie galiojančių, „Rodyti dar“ perskaičiuojama
+    var viso = 0, katN = R.querySelector('.kat-nera');
+    [].slice.call(R.querySelectorAll('.kat')).forEach(function (kat) {
+      var card = kat.querySelector('.card'), det = kat.querySelector('details'), matoma = card.querySelectorAll(':scope > .row').length;
+      var dab = [], bus = [], keista = false;
+      [].slice.call(kat.querySelectorAll('.row')).forEach(function (r) {
+        if (baigesi(r.dataset.iki)) { r.remove(); keista = true; return; }
+        if (!prasidejo(r.dataset.nuo)) { bus.push(r); return; }
+        var sp = r.querySelector('span[data-be]');
+        if (sp) { sp.textContent = sp.dataset.be; sp.removeAttribute('data-be'); r.querySelector('.add').hidden = false; keista = true; }
+        dab.push(r);
+      });
+      viso += dab.length;
+      kat.querySelector('h2 small').textContent = akciju(dab.length);
+      kat.hidden = !(dab.length + bus.length);
+      if (!keista) return;
+      dab.concat(bus).forEach(function (r, i) { if (i < matoma || !det) card.insertBefore(r, det); else det.appendChild(r); });
+      if (det) { var dar = dab.length + bus.length - matoma; det.hidden = dar <= 0; det.querySelector('summary').textContent = 'Rodyti dar ' + dar; }
+    });
+    if (katN) katN.hidden = viso > 0;
     var sar = R.querySelector('.dabar'), keista = false;
     // prasidėjusios akcijos iš „Prasidės netrukus“ keliauja į „Dabar akcijoje“
     [].slice.call(R.querySelectorAll('.bus .row')).forEach(function (r) {
