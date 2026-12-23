@@ -275,9 +275,10 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     await p.fill('#fav-txt', 'sviestas 82 %'); await p.click('#fav-add button'); await p.waitForTimeout(150);
     let f = (await store(p)).fav[0];
     expect(f && f.w.join() === 'sviestas' && f.x.length === 1 && f.x[0].k === 'pct' && f.x[0].v === 82, 'blogai suprasta: ' + JSON.stringify(f));
-    const it = all.find(x => x.iki >= day && /%/.test(x.preke) && /sviest/i.test(x.preke));
-    if (it) {
-      const s2 = Object.keys(lists).find(s => lists[s].prekes.includes(it));
+    const tinka = x => x.iki >= day && /%/.test(x.preke) && /sviest/i.test(x.preke);
+    const s2 = Object.keys(lists).find(s => shown(lists[s]) && lists[s].prekes.some(tinka)); // paslėpto sąrašo atidaryti negalima
+    if (s2) {
+      const it = lists[s2].prekes.find(tinka);
       await p.goto(base + '/#s-' + s2); await p.waitForSelector('.seg'); await p.click('.seg button[data-v=list]');
       await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('pg2')); s.fav = []; localStorage.setItem('pg2', JSON.stringify(s)); });
       await p.reload(); await p.waitForSelector('.row');
@@ -353,7 +354,7 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
     await p.context().close();
   });
 
-  await test('Galiojimas baigiasi 23:00: po to pasibaigę sąrašai ir akcijos nerodomi', async () => {
+  await test('Galiojimas baigiasi vidurnaktį: po to pasibaigę sąrašai ir akcijos nerodomi', async () => {
     // Kada sąrašas turi dingti (kaip programa.js): rodyti_iki, „Dienos akcijos“ – savo dieną, kiti – paskutinės prekės diena
     const showTill = d => d.rodyti_iki || (d.zyme === 'Dienos akcijos' ? d.data : d.galioja_iki || d.prekes.map(x => x.iki).sort().pop());
     const cut = Object.values(lists).map(showTill).filter(x => x >= day).sort()[0]; // artimiausia diena, kai kažkas baigiasi
@@ -365,25 +366,25 @@ const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('pg2')
       const r = {sets: await p.locator('.set b').allTextContents(), soon: await p.locator('#soon h2').allTextContents()};
       await p.context().close(); return r;
     };
-    const before = await open(cut + 'T20:59:00Z'), after = await open(cut + 'T21:01:00Z'); // 22:59 ir 23:01 Lietuvos laiku (žiemą UTC+2)
+    const before = await open(cut + 'T21:59:00Z'), after = await open(cut + 'T22:01:00Z'); // 23:59 ir 00:01 Lietuvos laiku (žiemą UTC+2)
     for (const a of ends) {
-      expect(before.sets.includes(a), `22:59 nerodomas „${a}“`);
-      expect(!after.sets.includes(a), `23:01 dar rodomas „${a}“`);
+      expect(before.sets.includes(a), `23:59 nerodomas „${a}“`);
+      expect(!after.sets.includes(a), `00:01 dar rodomas „${a}“`);
     }
     const old = Object.values(lists).filter(d => showTill(d) < cut).map(d => d.antraste);
     for (const a of old) expect(!before.sets.includes(a), `pasibaigęs sąrašas „${a}“ dar rodomas`);
   });
 
-  await test('Po 23:00 rodoma ta pati diena, ne rytojus', async () => {
+  await test('Prieš pat vidurnaktį rodoma ta pati diena, ne rytojus', async () => {
     const WD = ['Sekmadienis', 'Pirmadienis', 'Antradienis', 'Trečiadienis', 'Ketvirtadienis', 'Penktadienis', 'Šeštadienis'];
-    const p = await newPage(); await p.clock.setFixedTime(new Date(day + 'T21:19:00Z')); // 23:19 Lietuvos laiku
+    const p = await newPage(); await p.clock.setFixedTime(new Date(day + 'T21:59:00Z')); // 23:59 Lietuvos laiku
     await p.goto(base + '/'); await p.waitForSelector('#view .date');
     const txt = await p.locator('#view .date').textContent();
     const d = new Date(day + 'T00:00:00Z');
-    expect(txt.toLowerCase().startsWith(WD[d.getUTCDay()].toLowerCase() + ','), '23:19 rodoma: ' + txt);
-    expect(new RegExp(' ' + d.getUTCDate() + ' d\\.').test(txt), '23:19 rodoma: ' + txt);
-    const zymes = await p.locator('#view').textContent();
-    expect(!/šiandien/i.test(zymes.replace(/atnaujintos šiandien/g, '').replace(/Kur šiandien pigiausia/g, '')), 'po 23:00 dar rašoma, kad kažkas galioja ar baigiasi šiandien');
+    expect(txt.toLowerCase().startsWith(WD[d.getUTCDay()].toLowerCase() + ','), '23:59 rodoma: ' + txt);
+    expect(new RegExp(' ' + d.getUTCDate() + ' d\\.').test(txt), '23:59 rodoma: ' + txt);
+    const siandien = all.some(x => x.iki === day && x.nuo <= day), h = await p.locator('#soon h2').allTextContents();
+    expect(siandien === h.some(t => t.startsWith('Baigiasi šiandien')), '23:59 „Baigiasi šiandien“ rodoma neteisingai');
     await p.context().close();
   });
 

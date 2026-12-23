@@ -1,6 +1,6 @@
 // Prekių puslapių (/akcijos/...) testai. Paleidimas: node testai/puslapiai.js
 // Tikrina: visi sitemap puslapiai yra, rodyklės nuorodos veikia, telefono ekrane niekas neišlenda,
-// pasibaigusios akcijos nerodomos kaip galiojančios (ir po 23:00 pasislepia), „Į sąrašą“ pasiekia Mano sąrašą.
+// pasibaigusios akcijos nerodomos kaip galiojančios (ir po vidurnakčio pasislepia), „Į sąrašą“ pasiekia Mano sąrašą.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -90,6 +90,35 @@ function serve() {
     await p.context().close();
   });
 
+  await test('Visų prekių sąraše kaina visada galiojanti ir sutampa su prekės puslapiu', async () => {
+    const po = (n, val) => new Date(Date.parse(sukurta + 'T00:00:00Z') + n * 864e5 + val * 3600e3).toISOString();
+    const laikai = [po(0, 10), po(0, 22.02), po(4, 21.98), po(4, 22.02), po(60, 10)]; // 21:59 ir 22:01 UTC = 23:59 ir 00:01 Lietuvos laiku
+    const bedos = []; let keitesi = 0, pirmas = null;
+    await Promise.all(laikai.map(async (utc, i) => {
+      const p = await newPage(); await p.clock.setFixedTime(new Date(utc));
+      const diena = new Date(Date.parse(utc) + 2 * 3600e3).toISOString().slice(0, 10); // Lietuvos data žiemą
+      await p.goto(base + '/akcijos/');
+      const eil = await p.locator('a.row.lnk').evaluateAll(a => a.map(x => ({
+        k: x.getAttribute('href'), kaina: (x.querySelector('.pr b') || {}).textContent || '', kur: x.querySelector('.pr small').textContent,
+        ak: JSON.parse(x.dataset.ak)})));
+      if (i === 0) pirmas = eil;
+      for (const e of eil) {
+        await p.goto(base + e.k, {waitUntil: 'domcontentloaded'});
+        const b = await p.evaluate(() => { const x = document.querySelector('.best-now:not([hidden])');
+          return x && {iki: x.dataset.iki, v: x.querySelector('.big span').textContent, t: x.querySelector('b').textContent.split(':')[0]}; });
+        if (!b) { if (e.kaina || e.kur !== 'šiandien akcijos nėra') bedos.push(`${utc} ${e.k}: sąraše „${e.kaina} ${e.kur}“, puslapyje akcijos nėra`); continue; }
+        const sk = s => (s.match(/\d+,\d+/) || [])[0];
+        if (b.iki < diena) bedos.push(`${utc} ${e.k}: akcija baigėsi ${b.iki}`);
+        if (sk(e.kaina) !== sk(b.v) || e.kur !== `${b.t}, iki ${b.iki.slice(5).replace('-', '.')}`) bedos.push(`${utc} ${e.k}: sąraše „${e.kaina} ${e.kur}“, puslapyje „${b.t} ${b.v} iki ${b.iki}“`);
+      }
+      if (i === 4) keitesi = eil.filter(e => !e.kaina).length;
+      await p.context().close();
+    }));
+    expect(!bedos.length, bedos.length + ' bėdos:\n' + bedos.slice(0, 10).join('\n'));
+    expect(pirmas.some(e => e.kaina), 'sąraše nėra nė vienos kainos');
+    expect(keitesi === psl.length, 'po dviejų mėnesių dar rodomos kainos');
+  });
+
   await test('Telefono ekrane niekas neišlenda ir neužlipa (visi puslapiai, 320 ir 412 px)', async () => {
     const bedos = [];
     for (const w of [320, 412]) {
@@ -105,7 +134,7 @@ function serve() {
     expect(!bedos.length, bedos.length + ' bėdos:\n' + bedos.slice(0, 10).join('\n'));
   });
 
-  await test('Po 23:00 paskutinę dieną akcija nebeberodoma kaip galiojanti', async () => {
+  await test('Akcija rodoma visą paskutinę dieną, o po vidurnakčio nebeberodoma kaip galiojanti', async () => {
     let tikrinta = 0;
     for (const k of psl) {
       const h = fs.readFileSync(failas(k), 'utf8');
@@ -119,10 +148,10 @@ function serve() {
           eil: [...document.querySelectorAll('.dabar .row')].map(r => r.dataset.iki)}));
         await p.context().close(); return r;
       };
-      const pries = await atverti(iki + 'T20:59:00Z'), po = await atverti(iki + 'T21:01:00Z'); // 22:59 ir 23:01 Lietuvos laiku
-      expect(pries.eil.includes(iki), `${k}: 22:59 akcija jau paslėpta`);
-      expect(!po.eil.some(x => x <= iki), `${k}: 23:01 dar rodoma pasibaigusi akcija`);
-      expect(po.best !== pries.best || !po.best, `${k}: 23:01 viršuje dar ta pati akcija`);
+      const pries = await atverti(iki + 'T21:59:00Z'), po = await atverti(iki + 'T22:01:00Z'); // 23:59 ir 00:01 Lietuvos laiku
+      expect(pries.eil.includes(iki), `${k}: 23:59 akcija jau paslėpta`);
+      expect(!po.eil.some(x => x <= iki), `${k}: 00:01 dar rodoma pasibaigusi akcija`);
+      expect(po.best !== pries.best || !po.best, `${k}: 00:01 viršuje dar ta pati akcija`);
       if (++tikrinta >= 6) break;
     }
     expect(tikrinta >= 3, 'patikrinta per mažai puslapių');
