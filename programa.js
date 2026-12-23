@@ -19,12 +19,9 @@ const COLORS = {IKI: '#FFD23F', Maxima: '#E63946', Lidl: '#1F5FD1', Rimi: '#F28C
 const dot = ch => DOTS[ch] || '⚪';
 const dotHtml = ch => `<i class="dot" style="background:${COLORS[ch] || '#ccc'}"></i>`;
 
-// Diena keičiasi 23:00 Lietuvos laiku: parduotuvės jau uždarytos, todėl tą dieną pasibaigusios akcijos ir sąrašai neberodomi,
-// o puslapis rodo rytojaus dieną (data viršuje, „Baigiasi šiandien“ ir t. t.).
-// today – tikra šiandienos data Lietuvos laiku (ją rodome). cut – „akcijų diena“: po 23:00 jau rytojus,
-// todėl tą dieną pasibaigusios akcijos nuo 23:00 nebeberodomos.
+// today – šiandienos data Lietuvos laiku. Akcija galioja visą paskutinę dieną: vidurnaktį (00:00) ji ir pasibaigę sąrašai dingsta.
 const ltDate = ms => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Vilnius'}).format(new Date(ms));
-const today = ltDate(Date.now()), cut = ltDate(Date.now() + 3600e3);
+const today = ltDate(Date.now());
 const dt = s => new Date(s + 'T12:00:00Z');
 const wd = s => dt(s).getUTCDay();
 const md = s => s.slice(5).replace('-', '.');
@@ -48,7 +45,7 @@ const ICON = {
 
 function when(p) {
   const a = p.nuo, b = p.iki;
-  if (b < cut) return {t: 'Akcija baigėsi', c: 'gone'};
+  if (b < today) return {t: 'Akcija baigėsi', c: 'gone'};
   if (a === b) {
     if (a === today) return {t: 'Tik šiandien', c: 'hot'};
     if (a === tomorrow) return {t: 'Tik rytoj, ' + md(a), c: 'soon'};
@@ -62,7 +59,7 @@ function when(p) {
 }
 function rangeText(a, b) {
   const near = s => Math.round((dt(s) - dt(today)) / 864e5) <= 6;
-  if (b < cut) return 'baigėsi';
+  if (b < today) return 'baigėsi';
   if (a > today) return a === b ? 'tik ' + WD_ACC[wd(a)] : 'nuo ' + (a === tomorrow ? 'rytojaus' : WD_GEN[wd(a)]);
   if (b === today) return a === b ? 'galioja tik šiandien' : 'paskutinė diena šiandien';
   return 'galioja iki ' + (near(b) ? WD_GEN[wd(b)] : md(b));
@@ -150,7 +147,7 @@ function favExtras(p, base) {
 const favFor = p => (S.fav || []).filter(r => ruleHit(r, p));
 const favMatches = () => {
   const out = new Map();
-  for (const p of ALL) if (!S.hid[p.id] && p.iki >= cut && favFor(p).length) {
+  for (const p of ALL) if (!S.hid[p.id] && p.iki >= today && favFor(p).length) {
     const k = p.tinklas + '|' + norm(p.preke) + '|' + p.kaina, o = out.get(k);
     if (!o || (o.nuo > today && p.nuo <= today)) out.set(k, p);
   }
@@ -172,7 +169,7 @@ let S = {list: [], own: [], hid: {}, view: 'deck', fav: [], favSeen: []};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} renderTabs(); };
 const inList = id => S.list.some(x => x.id === id);
-for (const [id, h] of Object.entries(S.hid)) if (!h.p || h.p.iki < cut) delete S.hid[id];
+for (const [id, h] of Object.entries(S.hid)) if (!h.p || h.p.iki < today) delete S.hid[id];
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
 // ---------- Duomenys ----------
@@ -193,14 +190,14 @@ async function load() {
       const id = norm(p.tinklas + '-' + p.preke + '-' + p.nuo);
       if (!byId.has(id)) byId.set(id, {...p, id, old: (p.tinklas + '-' + p.preke).toLowerCase().replace(/[^a-z0-9ąčęėįšųūž]+/g, '-') /* kaip senoje svetainėje */});
       return byId.get(id);
-    }).filter(p => p.iki >= cut);
+    }).filter(p => p.iki >= today);
     const ps = d.prekes;
     return {slug, d, items, nuo: ps.map(p => p.nuo).sort()[0], iki: d.galioja_iki || ps.map(p => p.iki).sort().pop(),
       tinklai: [...new Set(ps.map(p => p.tinklas))].sort((a, b) => a.localeCompare(b, 'lt'))};
   // Sąrašas rodomas, kol jis aktualus: „rodyti_iki“ iš JSON, o „Dienos akcijos“ be jo – tik savo dieną (pvz. „Ketvirtadienio akcijos“
   // dingsta penktadienį). Jo prekės, kurios dar galioja, lieka paieškoje ir „Visos akcijos“.
-  }).filter(g => g.iki >= cut && g.items.length && (g.d.rodyti_iki || (g.d.zyme === 'Dienos akcijos' ? g.d.data : g.iki)) >= cut).sort((a, b) => b.d.data.localeCompare(a.d.data));
-  ALL = [...byId.values()].filter(p => p.iki >= cut);
+  }).filter(g => g.iki >= today && g.items.length && (g.d.rodyti_iki || (g.d.zyme === 'Dienos akcijos' ? g.d.data : g.iki)) >= today).sort((a, b) => b.d.data.localeCompare(a.d.data));
+  ALL = [...byId.values()].filter(p => p.iki >= today);
   // Senos svetainės varnelės (pg-pazymeta) pereina į Mano sąrašą vieną kartą
   try {
     if (!S.migrated) {
@@ -463,7 +460,7 @@ function rowHtml(p, mode, extra) {
     : `<div class="mid"><div class="top"><div class="nm">${esc(p.preke)}${p.kiekis && !fold(p.preke).includes(fold(p.kiekis)) ? ` <i>${esc(p.kiekis)}</i>` : ''}</div>
       <div class="pr"><b>${esc(p.kaina)}</b>${p.sena_kaina || heart ? `<div class="pl">${p.sena_kaina ? `<s>${esc(p.sena_kaina)}</s>` : ''}${heart}</div>` : ''}${x.unit ? `<span>${esc(x.unit)}</span>` : ''}</div></div>
       <div class="tags">${x.fresh ? '<span class="fresh">Nauja</span>' : ''}${x.best ? '<span class="best">Pigiausia</span>' : ''}${mode === 'mano' || mode === 'view' ? '' : `<span class="ch">${dotHtml(p.tinklas)}${esc(p.tinklas)}</span>`}${tagsHtml(p)}</div></div>`;
-  return `<div class="row${on && mode === 'set' ? ' on' : ''}${x.done ? ' bought' : ''}${!p.own && p.iki < cut ? ' gone' : ''}" data-id="${esc(p.id)}">${under}<div class="in">${left}${body}${right}</div></div>`;
+  return `<div class="row${on && mode === 'set' ? ' on' : ''}${x.done ? ' bought' : ''}${!p.own && p.iki < today ? ' gone' : ''}" data-id="${esc(p.id)}">${under}<div class="in">${left}${body}${right}</div></div>`;
 }
 function bindRows(get, h, pool, root) {
   (root || view).querySelectorAll('.row').forEach(r => {
@@ -500,7 +497,7 @@ function mano() {
   setTab('mano');
   document.title = 'Prekių gidas · Mano sąrašas';
   const items = S.list.map(x => ({...x.p, id: x.id, done: x.done}))
-    .sort((a, b) => a.tinklas.localeCompare(b.tinklas, 'lt') || (a.iki < cut) - (b.iki < cut) || a.iki.localeCompare(b.iki));
+    .sort((a, b) => a.tinklas.localeCompare(b.tinklas, 'lt') || (a.iki < today) - (b.iki < today) || a.iki.localeCompare(b.iki));
   const own = S.own.map(o => ({id: o.id, txt: o.txt, done: o.done, own: 1}));
   let html = '', ch = '';
   for (const p of items) {
@@ -620,7 +617,7 @@ function received(code, short) {
   let L;
   try { L = short ? unshortList(code) : unpackList(code); } catch (e) { view.innerHTML = '<div class="list empty" style="margin-top:22px"><b>Nuoroda neveikia</b>Gal ji nukopijuota ne visa? Paprašyk atsiųsti dar kartą.</div>'; return; }
   document.title = 'Prekių gidas · Atsiųstas sąrašas';
-  const items = L.items.filter(p => p.iki >= cut).sort((a, b) => a.tinklas.localeCompare(b.tinklas, 'lt'));
+  const items = L.items.filter(p => p.iki >= today).sort((a, b) => a.tinklas.localeCompare(b.tinklas, 'lt'));
   const gone = L.items.length - items.length + (L.missing || 0);
   let html = '', ch = '';
   for (const p of items) {

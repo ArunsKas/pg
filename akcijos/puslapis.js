@@ -1,15 +1,15 @@
-/* Prekių puslapiai: nuo 00:00 parodo tą dieną prasidėjusias akcijas, paslepia po 23:00 pasibaigusias ir valdo mygtuką „Į sąrašą“.
+/* Prekių puslapiai: nuo 00:00 parodo tą dieną prasidėjusias akcijas, po vidurnakčio paslepia pasibaigusias ir valdo mygtuką „Į sąrašą“.
    Sąrašas tas pats kaip pagrindiniame puslapyje (localStorage 'pg2', laukas own). */
 (function () {
   function dabarLT() {
     var o = {};
-    new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Vilnius', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false})
+    new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Vilnius', year: 'numeric', month: '2-digit', day: '2-digit'})
       .formatToParts(new Date()).forEach(function (x) { o[x.type] = x.value; });
-    return {d: o.year + '-' + o.month + '-' + o.day, h: (+o.hour) % 24};
+    return o.year + '-' + o.month + '-' + o.day;
   }
-  var n = dabarLT();
-  function baigesi(iki) { return !!iki && (iki < n.d || (iki === n.d && n.h >= 23)); }
-  function prasidejo(nuo) { return !nuo || nuo <= n.d; } // akcija prasideda savo dieną nuo 00:00
+  var siandien = dabarLT(); // akcija galioja visą paskutinę dieną, iki 00:00 Lietuvos laiku
+  function baigesi(iki) { return !!iki && iki < siandien; }
+  function prasidejo(nuo) { return !nuo || nuo <= siandien; } // akcija prasideda savo dieną nuo 00:00
   var roots = [].slice.call(document.querySelectorAll('section[data-p]'));
   if (!roots.length) roots = [document];
   roots.forEach(function (R) {
