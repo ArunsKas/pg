@@ -232,7 +232,7 @@ function serve() {
       const pries = await atverti(iki + 'T21:59:00Z'), po = await atverti(iki + 'T22:01:00Z'); // 23:59 ir 00:01 Lietuvos laiku
       expect(pries.eil.includes(iki), `${k}: 23:59 akcija jau paslėpta`);
       expect(!po.eil.some(x => x <= iki), `${k}: 00:01 dar rodoma pasibaigusi akcija`);
-      expect(po.best !== pries.best || !po.best, `${k}: 00:01 viršuje dar ta pati akcija`);
+      expect(po.best !== pries.best || po.bestIki !== pries.bestIki || !po.best, `${k}: 00:01 viršuje dar ta pati akcija`); // ta pati prekė naujame leidinyje (kita data) – ne klaida
       if (++tikrinta >= 6) break;
     }
     expect(tikrinta >= 3, 'patikrinta per mažai puslapių');

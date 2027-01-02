@@ -78,7 +78,7 @@
     var left = [];
     if (sar) [].slice.call(sar.querySelectorAll('.row')).forEach(function (r) { if (baigesi(r.dataset.iki)) { r.remove(); keista = true; } else left.push(r); });
     if (keista) {
-      left.sort(function (a, b) { return (+a.dataset.vk) - (+b.dataset.vk); });
+      left.sort(function (a, b) { var d = (+a.dataset.vk) - (+b.dataset.vk); if (d) return d; var ta = a.dataset.n.split(':')[0], tb = b.dataset.n.split(':')[0]; return ta < tb ? -1 : ta > tb ? 1 : 0; }); // lygios kainos – pagal tinklą, kaip generatoriuje
       left.forEach(function (r) { sar.appendChild(r); });
     }
     var best = R.querySelector('.best-now'), nera = R.querySelector('.best-nera');
